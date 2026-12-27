@@ -1,2 +1,2 @@
 # modularsynth
-Modular Synthesizer
+https://mondlicht-und-sterne.github.io/modularsynth/
