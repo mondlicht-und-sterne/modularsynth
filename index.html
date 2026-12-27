@@ -2,366 +2,295 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Modular Sequencer</title>
 <style>
-  *{box-sizing:border-box}
-  body{font-family:sans-serif;background:#050816;color:#e8ecf8;max-width:980px;margin:0 auto;padding:28px 18px}
-  h1{color:#ffe600;font-size:42px;margin:0}
-  .sub{color:#93a4c4;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-  .ready{color:#7CFC9A}
-  .module{background:#0b1530;border:1px solid #d8c400;border-radius:14px;padding:18px;margin:18px 0}
-  .head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #22315e;padding-bottom:10px;margin-bottom:16px}
-  .head h2{margin:0;font-size:22px}
-  .tag{color:#8fa0c2;font-size:12px;letter-spacing:2px}
-  .num{color:#d8c400;font-size:13px}
-  .row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-  .grow{flex:1;min-width:220px}
-  button{background:#ffe600;border:0;border-radius:10px;padding:16px 42px;font-size:20px;font-weight:bold;cursor:pointer}
-  .small{background:transparent;color:#ffe600;border:1px solid #d8c400;padding:8px 16px;font-size:14px}
-  label{display:block;color:#c7d2ea;margin-bottom:6px}
-  .val{color:#ffe600;float:right;font-weight:bold}
-  input[type=range]{width:100%;accent-color:#ffe600}
-  select{background:#0e1a3d;color:#fff;border:1px solid #33477f;border-radius:8px;padding:10px;width:100%}
-  .oct button{background:transparent;color:#ffe600;border:1px solid #33477f;padding:8px 18px;font-size:15px}
-  .oct button.on{background:#ffe600;color:#000}
-  .bpmbox{border:1px solid #d8c400;border-radius:10px;padding:10px 18px;text-align:center}
-  .bpmbox b{font-size:26px}
-  .steps{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
-  .step{background:#101e42;border:1px solid #26376a;border-radius:12px;padding:12px 8px;text-align:center}
-  .step.active{outline:2px solid #ffe600;box-shadow:0 0 18px #ffe60066}
-  .step input{accent-color:#ffe600;width:18px;height:18px}
-  .bar{width:14px;height:64px;background:#1b2a52;border-radius:4px;margin:14px auto 0;display:flex;align-items:flex-end}
-  .bar i{display:block;width:100%;background:#8a7d1a;border-radius:4px}
-  .step.active .bar i{background:#ffe600}
-  .progress{height:5px;background:#1b2a52;border-radius:3px;margin-top:16px}
-  .progress i{display:block;height:100%;background:#ffe600;width:12.5%;transition:width .15s}
-  .foot{display:flex;justify-content:space-between;color:#93a4c4;margin-top:12px;flex-wrap:wrap;gap:8px}
-  .playing{color:#ffe600}
-  .drumrow{display:grid;grid-template-columns:70px repeat(8,1fr);gap:8px;align-items:center;margin:10px 0}
-  .drumrow b{color:#ffe600}
-  .pad{background:#101e42;border:1px solid #26376a;border-radius:10px;padding:12px 0;text-align:center}
-  .pad.active{outline:2px solid #ffe600}
-  .pad input{accent-color:#ffe600;width:20px;height:20px}
-  @media(max-width:700px){.steps{grid-template-columns:repeat(4,1fr)}h1{font-size:32px}.drumrow{grid-template-columns:50px repeat(8,1fr);gap:4px}}
+*{box-sizing:border-box}
+body{margin:0;background:#070b1d;color:#fff;font-family:Arial,sans-serif;padding:24px}
+.wrap{max-width:980px;margin:auto}
+h1{color:#ffe600;font-size:44px;margin:0}
+.sub{color:#93a4c4;margin:6px 0 24px}
+.module{position:relative;border:2px solid #ffe600;border-radius:16px;padding:20px;margin:18px 0;background:#0b1230}
+.head{display:flex;justify-content:space-between;align-items:center}
+h2{margin:0;font-size:26px}
+.tag{border:1px solid #ffe600;color:#ffe600;border-radius:20px;padding:4px 12px;font-size:12px}
+.num{position:absolute;right:18px;top:58px;color:#26335f;font-size:42px;font-weight:bold}
+.row{display:flex;gap:18px;flex-wrap:wrap}
+.grow{flex:1;min-width:200px}
+label{display:block;color:#c7d2ea;margin-bottom:8px}
+.val{color:#ffe600}
+input[type=range]{width:100%;accent-color:#ffe600}
+select{background:#111a3d;color:#fff;border:1px solid #33477f;border-radius:8px;padding:9px;width:100%}
+button{background:#ffe600;border:0;border-radius:10px;padding:12px 22px;font-weight:bold;cursor:pointer}
+button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 14px}
+.patch{position:relative;display:flex;justify-content:space-between;padding:10px 30px}
+.patch svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.patch path{pointer-events:stroke;cursor:pointer}
+.jacks{display:flex;flex-direction:column;gap:22px;z-index:1}
+.jack{display:flex;align-items:center;gap:10px;cursor:pointer;color:#c7d2ea}
+.jack i{width:22px;height:22px;border-radius:50%;background:#050816;border:3px solid #ffe600;display:block}
+.jack.sel i{background:#ffe600;box-shadow:0 0 14px #ffe600}
+.jacks.right .jack{flex-direction:row-reverse}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{background:#111a3d;border:1px solid #26335f;border-radius:12px;padding:12px}
+.step.on{border-color:#ffe600;box-shadow:0 0 14px #ffe60066}
+.step label{display:flex;gap:8px;align-items:center}
+.drums{display:grid;grid-template-columns:70px repeat(8,1fr);gap:8px;align-items:center}
+.pad{height:42px;border-radius:9px;background:#111a3d;border:1px solid #26335f;cursor:pointer}
+.pad.active{background:#ffe600}
+.pad.now{outline:3px solid #fff}
+@media(max-width:640px){.steps{grid-template-columns:repeat(2,1fr)}h1{font-size:34px}}
 </style>
 </head>
 <body>
+<div class="wrap">
+<h1>Modular Sequencer</h1>
+<p class="sub">Kabel stecken, Regler drehen, Play drücken.</p>
 
-<h1>▦ Modular Sequencer</h1>
-<div class="sub">
-  <span>Build, patch and play, a compact browser synth.</span>
-  <span>v1.2&nbsp; Web Audio&nbsp; <span class="ready">● Ready</span></span>
+<div class="module">
+<div class="head"><h2>▶ Transport</h2><span class="tag">MASTER</span></div><div class="num">01</div>
+<div class="row">
+<div><button id="play">▶ Play</button></div>
+<div class="grow"><label>Tempo <span class="val" id="tempoVal">120 BPM</span></label><input type="range" id="tempo" min="60" max="180" value="120"></div>
+<div class="grow"><label>Master Volume <span class="val" id="volVal">80%</span></label><input type="range" id="volume" min="0" max="100" value="80"></div>
+</div>
 </div>
 
 <div class="module">
-  <div class="head"><h2>▦ Transport</h2><span class="tag">MASTER</span></div>
-  <div class="num">01</div>
-  <div class="row">
-    <button id="play">▶ Play</button>
-    <div class="grow">
-      <label>Tempo <span class="val" id="bpmVal">120 BPM</span></label>
-      <input type="range" id="bpm" min="60" max="200" value="120">
-    </div>
-    <div class="bpmbox"><b id="bpmBig">120</b> BPM<br><small>4/4 • Step <span id="stepNow">1</span>/8</small></div>
-  </div>
+<div class="head"><h2>∿ Oszillator</h2><span class="tag">OSC 1</span></div><div class="num">02</div>
+<div class="row">
+<div class="grow"><label>Waveform</label><select id="wave"><option>sawtooth</option><option>square</option><option>sine</option><option>triangle</option></select></div>
+<div class="grow"><label>Detune <span class="val" id="detuneVal">0 Cent</span></label><input type="range" id="detune" min="-100" max="100" value="0"></div>
+<div class="grow"><label>Oktave</label><select id="octave"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></div>
+</div>
 </div>
 
 <div class="module">
-  <div class="head"><h2>∿ Oszillator</h2><span class="tag">SOURCE</span></div>
-  <div class="num">02</div>
-  <div class="row">
-    <div class="grow">
-      <label>Waveform</label>
-      <select id="wave">
-        <option value="sawtooth">∿ Sawtooth</option>
-        <option value="square">Square</option>
-        <option value="sine">Sine</option>
-        <option value="triangle">Triangle</option>
-      </select>
-    </div>
-    <div>
-      <label>Octave</label>
-      <div class="oct">
-        <button data-oct="-1">-1</button><button data-oct="0" class="on">0</button><button data-oct="1">+1</button>
-      </div>
-    </div>
-    <div class="grow">
-      <label>Detune <span class="val" id="detVal">0 ct</span></label>
-      <input type="range" id="detune" min="-50" max="50" value="0">
-    </div>
-  </div>
+<div class="head"><h2>∿ Oszillator 2 / Sub / Noise</h2><span class="tag">MORE SOUND</span></div><div class="num">02b</div>
+<div class="row">
+<div class="grow">
+<label>Osc 2 Waveform</label><select id="wave2"><option>square</option><option>sawtooth</option><option>sine</option><option>triangle</option></select>
+<label style="margin-top:14px">Osc 2 Mix <span class="val" id="osc2Val">35%</span></label><input type="range" id="osc2Mix" min="0" max="80" value="35">
+</div>
+<div class="grow">
+<label>Osc 2 Intervall</label><select id="osc2Int"><option value="-12">-12 Oktave tiefer</option><option value="-5">-5</option><option value="0" selected>0 gleicher Ton</option><option value="7">+7 Quinte</option><option value="12">+12 Oktave höher</option></select>
+<label style="margin-top:14px">Sub Mix <span class="val" id="subVal">30%</span></label><input type="range" id="subMix" min="0" max="80" value="30">
+</div>
+<div class="grow">
+<label>Noise Mix <span class="val" id="noiseVal">0%</span></label><input type="range" id="noiseMix" min="0" max="50" value="0">
+<p style="color:#93a4c4">Noise langsam hochdrehen.</p>
+</div>
+</div>
 </div>
 
 <div class="module">
-  <div class="head"><h2>☰ Filter</h2><span class="tag">LOWPASS</span></div>
-  <div class="num">03</div>
-  <div class="grow">
-    <label>Cutoff <span class="val" id="cutVal">1200 Hz</span></label>
-    <input type="range" id="cutoff" min="100" max="8000" value="1200">
-    <label style="margin-top:14px">Resonanz <span class="val" id="resVal">0.35</span></label>
-    <input type="range" id="res" min="0" max="100" value="35">
-  </div>
+<div class="head"><h2>◐ Filter</h2><span class="tag">TONE</span></div><div class="num">03</div>
+<div class="row">
+<div class="grow"><label>Cutoff <span class="val" id="cutoffVal">2400 Hz</span></label><input type="range" id="cutoff" min="100" max="8000" value="2400"></div>
+<div class="grow"><label>Resonance <span class="val" id="resVal">6</span></label><input type="range" id="resonance" min="0" max="20" value="6"></div>
+</div>
 </div>
 
 <div class="module">
-  <div class="head"><h2>∿ LFO</h2><span class="tag">MODULATION</span></div>
-  <div class="num">04</div>
-  <div class="row">
-    <div class="grow">
-      <label>Rate <span class="val" id="lfoRateVal">2.0 Hz</span></label>
-      <input type="range" id="lfoRate" min="1" max="120" value="20">
-      <label style="margin-top:14px">Depth <span class="val" id="lfoDepthVal">40%</span></label>
-      <input type="range" id="lfoDepth" min="0" max="100" value="40">
-    </div>
-    <div class="grow">
-      <label>Ziel</label>
-      <select id="lfoTarget">
-        <option value="filter">Filter Cutoff</option>
-        <option value="pitch">Tonhöhe</option>
-        <option value="off">Aus</option>
-      </select>
-    </div>
-  </div>
+<div class="head"><h2>〰 LFO</h2><span class="tag">MODULATION</span></div><div class="num">04</div>
+<div class="row">
+<div class="grow"><label>Rate <span class="val" id="lfoRateVal">2 Hz</span></label><input type="range" id="lfoRate" min="0" max="12" step="0.1" value="2"></div>
+<div class="grow"><label>Amount <span class="val" id="lfoAmtVal">40%</span></label><input type="range" id="lfoAmount" min="0" max="100" value="40"></div>
+</div>
+<p style="color:#93a4c4">Ziel steckst du unten in der Patchbay: LFO zu Filter oder LFO zu Pitch.</p>
 </div>
 
 <div class="module">
-  <div class="head"><h2>◉ Delay</h2><span class="tag">ECHO</span></div>
-  <div class="num">05</div>
-  <div class="row">
-    <div class="grow">
-      <label>Time <span class="val" id="delayTimeVal">375 ms</span></label>
-      <input type="range" id="delayTime" min="50" max="1000" value="375">
-      <label style="margin-top:14px">Feedback <span class="val" id="delayFbVal">35%</span></label>
-      <input type="range" id="delayFb" min="0" max="80" value="35">
-    </div>
-    <div class="grow">
-      <label>Mix <span class="val" id="delayMixVal">25%</span></label>
-      <input type="range" id="delayMix" min="0" max="80" value="25">
-    </div>
-  </div>
+<div class="head"><h2>↺ Delay / Reverb</h2><span class="tag">FX</span></div><div class="num">05</div>
+<div class="row">
+<div class="grow"><label>Delay Mix <span class="val" id="delayVal">25%</span></label><input type="range" id="delayMix" min="0" max="80" value="25"></div>
+<div class="grow"><label>Reverb Mix <span class="val" id="reverbVal">30%</span></label><input type="range" id="reverbMix" min="0" max="80" value="30"></div>
+</div>
 </div>
 
 <div class="module">
-  <div class="head"><h2>≋ Reverb</h2><span class="tag">HALL</span></div>
-  <div class="num">06</div>
-  <div class="row">
-    <div class="grow">
-      <label>Mix <span class="val" id="reverbMixVal">30%</span></label>
-      <input type="range" id="reverbMix" min="0" max="80" value="30">
-    </div>
-    <div class="grow">
-      <label>Raumgröße <span class="val" id="reverbSizeVal">2.5 s</span></label>
-      <input type="range" id="reverbSize" min="5" max="60" value="25">
-    </div>
-    <svg width="150" height="70">
-      <path d="M10,60 L45,10 L80,60 L115,10 L145,60" fill="none" stroke="#ffe600" stroke-width="2" opacity=".9"/>
-      <path d="M10,65 L45,25 L80,65 L115,25 L145,65" fill="none" stroke="#ffe600" stroke-width="2" opacity=".4"/>
-    </svg>
-  </div>
+<div class="head"><h2>◎ Patchbay</h2><span class="tag">KABEL</span></div><div class="num">06</div>
+<p style="color:#93a4c4">Erst Ausgang links klicken, dann Eingang rechts. Kabel anklicken löscht es.</p>
+<div class="patch" id="patch">
+<svg id="cables"></svg>
+<div class="jacks">
+<div class="jack" data-type="out" data-id="lfo"><i></i>LFO Out</div>
+<div class="jack" data-type="out" data-id="osc"><i></i>Oszillator Out</div>
+<div class="jack" data-type="out" data-id="seq"><i></i>Sequencer Out</div>
+</div>
+<div class="jacks right">
+<div class="jack" data-type="in" data-id="filter"><i></i>Filter In</div>
+<div class="jack" data-type="in" data-id="pitch"><i></i>Pitch In</div>
+<div class="jack" data-type="in" data-id="delay"><i></i>Delay In</div>
+<div class="jack" data-type="in" data-id="reverb"><i></i>Reverb In</div>
+</div>
+</div>
+<button class="small" id="cableClear">Alle Kabel weg</button>
 </div>
 
 <div class="module">
-  <div class="head">
-    <h2>▦ Sequencer</h2>
-    <span><span class="tag">8 STEPS&nbsp;</span>
-    <button class="small" id="clear">Clear</button>
-    <button class="small" id="random">Randomize</button></span>
-  </div>
-  <div class="num">07</div>
-  <div class="steps" id="steps"></div>
-  <div class="progress"><i id="prog"></i></div>
-  <div class="foot">
-    <span>Pattern: Default • Scale: C Major</span>
-    <span class="playing" id="nowPlaying">▶ Step 1 playing</span>
-  </div>
+<div class="head"><h2>▦ Sequencer</h2><span class="tag">8 STEPS</span></div><div class="num">07</div>
+<div class="steps" id="steps"></div>
+<p><button class="small" id="randomize">🎲 Randomize</button></p>
 </div>
 
 <div class="module">
-  <div class="head">
-    <h2>◍ Drums</h2>
-    <span><span class="tag">KICK SNARE HAT&nbsp;</span>
-    <button class="small" id="drumClear">Clear</button>
-    <button class="small" id="drumRandom">Randomize</button></span>
-  </div>
-  <div class="num">08</div>
-  <div id="drums"></div>
-  <div class="grow" style="margin-top:14px">
-    <label>Drum Lautstärke <span class="val" id="drumVolVal">80%</span></label>
-    <input type="range" id="drumVol" min="0" max="100" value="80">
-  </div>
+<div class="head"><h2>● Drums</h2><span class="tag">KICK SNARE HAT</span></div><div class="num">08</div>
+<div class="drums" id="drums"></div>
 </div>
 
-<div class="foot"><span>Modular Sequencer, Web Audio API</span><span>Built with HTML • CSS • JS</span></div>
-
+</div>
 <script>
-const notes={C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,B3:246.94,C4:261.63,D4:293.66,E4:329.63,G4:392,A4:440};
-const pattern=["C3","E3","G3","C4","G3","E3","D3","E3"];
-const stepsEl=document.getElementById("steps");
-let octave=0;
+const $=id=>document.getElementById(id);
+const notes={C:261.63,D:293.66,E:329.63,F:349.23,G:392,A:440,B:493.88,C2:523.25};
+const melody=["C","E","G","C2","B","G","E","D"];
+let ctx,master,delayNode,reverbNode,playing=false,stepIndex=0,timer;
 
-pattern.forEach((note,i)=>{
-  const d=document.createElement("div");
-  d.className="step";
-  d.innerHTML=`<input type="checkbox" checked> ${i+1}
-    <select>${Object.keys(notes).map(n=>`<option ${n===note?"selected":""}>${n}</option>`).join("")}</select>
-    <div class="bar"><i style="height:${25+((i*17)%60)}%"></i></div>`;
+const stepsEl=$("steps");
+melody.forEach((n,i)=>{
+  const d=document.createElement("div");d.className="step";
+  d.innerHTML=`<label><input type="checkbox" checked> Schritt ${i+1}</label>
+  <select>${Object.keys(notes).map(k=>`<option ${k===n?"selected":""}>${k}</option>`).join("")}</select>`;
   stepsEl.appendChild(d);
 });
 
-const drumPattern={
-  Kick:[1,0,0,0,1,0,0,0],
-  Snare:[0,0,1,0,0,0,1,0],
-  Hat:[1,1,1,1,1,1,1,1]
-};
-const drumsEl=document.getElementById("drums");
-Object.entries(drumPattern).forEach(([name,row])=>{
-  const d=document.createElement("div");
-  d.className="drumrow"; d.dataset.drum=name;
-  d.innerHTML=`<b>${name}</b>`+row.map(v=>`<div class="pad"><input type="checkbox" ${v?"checked":""}></div>`).join("");
-  drumsEl.appendChild(d);
-});
-
-document.querySelectorAll(".oct button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(".oct button").forEach(x=>x.classList.remove("on"));
-  b.classList.add("on"); octave=+b.dataset.oct;
-});
-
-const $=id=>document.getElementById(id);
-const bpm=$("bpm"),cutoff=$("cutoff"),res=$("res"),detune=$("detune");
-const lfoRate=$("lfoRate"),lfoDepth=$("lfoDepth");
-const delayTime=$("delayTime"),delayFb=$("delayFb"),delayMix=$("delayMix");
-const reverbMix=$("reverbMix"),reverbSize=$("reverbSize"),drumVol=$("drumVol");
-
-bpm.oninput=()=>{$("bpmVal").textContent=bpm.value+" BPM";$("bpmBig").textContent=bpm.value;};
-cutoff.oninput=()=>$("cutVal").textContent=cutoff.value+" Hz";
-res.oninput=()=>$("resVal").textContent=(res.value/100).toFixed(2);
-detune.oninput=()=>$("detVal").textContent=detune.value+" ct";
-lfoRate.oninput=()=>$("lfoRateVal").textContent=(lfoRate.value/10).toFixed(1)+" Hz";
-lfoDepth.oninput=()=>$("lfoDepthVal").textContent=lfoDepth.value+"%";
-delayTime.oninput=()=>{$("delayTimeVal").textContent=delayTime.value+" ms";if(delayNode)delayNode.delayTime.value=delayTime.value/1000;};
-delayFb.oninput=()=>{$("delayFbVal").textContent=delayFb.value+"%";if(fbNode)fbNode.gain.value=delayFb.value/100;};
-delayMix.oninput=()=>{$("delayMixVal").textContent=delayMix.value+"%";if(mixNode)mixNode.gain.value=delayMix.value/100;};
-reverbMix.oninput=()=>{$("reverbMixVal").textContent=reverbMix.value+"%";if(reverbGain)reverbGain.gain.value=reverbMix.value/100;};
-reverbSize.oninput=()=>{$("reverbSizeVal").textContent=(reverbSize.value/10).toFixed(1)+" s";if(reverbNode)reverbNode.buffer=makeImpulse(reverbSize.value/10);};
-drumVol.oninput=()=>$("drumVolVal").textContent=drumVol.value+"%";
-
-$("clear").onclick=()=>stepsEl.querySelectorAll("input").forEach(c=>c.checked=false);
-$("random").onclick=()=>{
-  const keys=Object.keys(notes);
-  stepsEl.querySelectorAll(".step").forEach(s=>{
-    s.querySelector("input").checked=Math.random()>0.2;
-    s.querySelector("select").value=keys[Math.floor(Math.random()*keys.length)];
+const drumNames=["Kick","Snare","Hat"],drumState={Kick:[1,0,0,0,1,0,0,0],Snare:[0,0,1,0,0,0,1,0],Hat:[1,1,1,1,1,1,1,1]};
+drumNames.forEach(name=>{
+  const l=document.createElement("div");l.textContent=name;$("drums").appendChild(l);
+  drumState[name].forEach((v,i)=>{
+    const p=document.createElement("div");p.className="pad"+(v?" active":"");p.dataset.drum=name;p.dataset.step=i;
+    p.onclick=()=>{drumState[name][i]=drumState[name][i]?0:1;p.classList.toggle("active");};
+    $("drums").appendChild(p);
   });
-};
-$("drumClear").onclick=()=>drumsEl.querySelectorAll("input").forEach(c=>c.checked=false);
-$("drumRandom").onclick=()=>drumsEl.querySelectorAll("input").forEach(c=>c.checked=Math.random()>0.6);
+});
 
-let ctx,playing=false,current=0,timer,delayNode,fbNode,mixNode,master,reverbNode,reverbGain;
+function bind(id,out,format){const el=$(id);el.oninput=()=>$(out).textContent=format(el.value);return el;}
+const tempo=bind("tempo","tempoVal",v=>v+" BPM");
+const volume=bind("volume","volVal",v=>v+"%");
+const detune=bind("detune","detuneVal",v=>v+" Cent");
+const osc2Mix=bind("osc2Mix","osc2Val",v=>v+"%");
+const subMix=bind("subMix","subVal",v=>v+"%");
+const noiseMix=bind("noiseMix","noiseVal",v=>v+"%");
+const cutoff=bind("cutoff","cutoffVal",v=>v+" Hz");
+const resonance=bind("resonance","resVal",v=>v);
+const lfoRate=bind("lfoRate","lfoRateVal",v=>v+" Hz");
+const lfoAmount=bind("lfoAmount","lfoAmtVal",v=>v+"%");
+const delayMix=bind("delayMix","delayVal",v=>v+"%");
+const reverbMix=bind("reverbMix","reverbVal",v=>v+"%");
+volume.oninput=()=>{$("volVal").textContent=volume.value+"%";if(master)master.gain.value=volume.value/100;};
 
-function makeImpulse(seconds){
-  const rate=ctx.sampleRate,len=rate*seconds,buf=ctx.createBuffer(2,len,rate);
-  for(let ch=0;ch<2;ch++){
-    const data=buf.getChannelData(ch);
-    for(let i=0;i<len;i++) data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
-  }
-  return buf;
+const connections=new Set(["lfo-filter","osc-delay","osc-reverb"]);
+let selectedOut=null;
+function drawCables(){
+  const box=$("patch").getBoundingClientRect(),svg=$("cables");
+  svg.setAttribute("viewBox",`0 0 ${box.width} ${box.height}`);svg.innerHTML="";
+  connections.forEach(c=>{
+    const [from,to]=c.split("-");
+    const a=document.querySelector(`[data-id="${from}"] i`).getBoundingClientRect();
+    const b=document.querySelector(`[data-id="${to}"] i`).getBoundingClientRect();
+    const x1=a.left-box.left+11,y1=a.top-box.top+11,x2=b.left-box.left+11,y2=b.top-box.top+11;
+    const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+    path.setAttribute("d",`M ${x1} ${y1} C ${x1+90} ${y1+70}, ${x2-90} ${y2+70}, ${x2} ${y2}`);
+    path.setAttribute("fill","none");path.setAttribute("stroke","#ffe600");
+    path.setAttribute("stroke-width","4");path.setAttribute("stroke-linecap","round");
+    path.onclick=()=>{connections.delete(c);drawCables();};
+    svg.appendChild(path);
+  });
 }
-
-function initAudio(){
-  ctx=new AudioContext();
-  master=ctx.createGain(); master.connect(ctx.destination);
-  delayNode=ctx.createDelay(2); delayNode.delayTime.value=delayTime.value/1000;
-  fbNode=ctx.createGain(); fbNode.gain.value=delayFb.value/100;
-  mixNode=ctx.createGain(); mixNode.gain.value=delayMix.value/100;
-  delayNode.connect(fbNode).connect(delayNode);
-  delayNode.connect(mixNode).connect(ctx.destination);
-  reverbNode=ctx.createConvolver(); reverbNode.buffer=makeImpulse(reverbSize.value/10);
-  reverbGain=ctx.createGain(); reverbGain.gain.value=reverbMix.value/100;
-  reverbNode.connect(reverbGain).connect(ctx.destination);
-}
+document.querySelectorAll(".jack").forEach(j=>j.onclick=()=>{
+  if(j.dataset.type==="out"){selectedOut=j.dataset.id;document.querySelectorAll(".jack").forEach(x=>x.classList.remove("sel"));j.classList.add("sel");}
+  else if(selectedOut){connections.add(selectedOut+"-"+j.dataset.id);selectedOut=null;document.querySelectorAll(".jack").forEach(x=>x.classList.remove("sel"));drawCables();}
+});
+$("cableClear").onclick=()=>{connections.clear();drawCables();};
+window.addEventListener("resize",drawCables);drawCables();
 
 function noiseBuffer(){
-  const buf=ctx.createBuffer(1,ctx.sampleRate*0.5,ctx.sampleRate);
-  const d=buf.getChannelData(0);
-  for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
-  return buf;
+  const b=ctx.createBuffer(1,ctx.sampleRate*0.5,ctx.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  return b;
 }
-
+function initAudio(){
+  if(ctx)return;
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain();master.gain.value=volume.value/100;master.connect(ctx.destination);
+  delayNode=ctx.createDelay();delayNode.delayTime.value=0.28;
+  const fb=ctx.createGain();fb.gain.value=0.35;
+  const dw=ctx.createGain();dw.gain.value=0.5;
+  delayNode.connect(fb).connect(delayNode);delayNode.connect(dw).connect(master);
+  reverbNode=ctx.createConvolver();
+  const len=ctx.sampleRate*1.8,buf=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);}
+  reverbNode.buffer=buf;
+  const rw=ctx.createGain();rw.gain.value=0.6;reverbNode.connect(rw).connect(master);
+}
 function playDrum(name){
-  const vol=drumVol.value/100, t=ctx.currentTime;
-  const g=ctx.createGain(); g.connect(master); g.connect(reverbNode);
+  const t=ctx.currentTime;
   if(name==="Kick"){
-    const o=ctx.createOscillator();
-    o.frequency.setValueAtTime(150,t);
-    o.frequency.exponentialRampToValueAtTime(45,t+0.12);
-    g.gain.setValueAtTime(0.9*vol,t);
-    g.gain.exponentialRampToValueAtTime(0.001,t+0.25);
-    o.connect(g); o.start(); o.stop(t+0.3);
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+0.18);
+    g.gain.setValueAtTime(0.9,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.25);
+    o.connect(g).connect(master);o.start(t);o.stop(t+0.3);
   }else{
-    const src=ctx.createBufferSource(); src.buffer=noiseBuffer();
-    const f=ctx.createBiquadFilter();
-    f.type=name==="Hat"?"highpass":"bandpass";
-    f.frequency.value=name==="Hat"?7000:1800;
-    g.gain.setValueAtTime((name==="Hat"?0.25:0.6)*vol,t);
+    const s=ctx.createBufferSource();s.buffer=noiseBuffer();
+    const f=ctx.createBiquadFilter();f.type=name==="Hat"?"highpass":"bandpass";f.frequency.value=name==="Hat"?7000:1800;
+    const g=ctx.createGain();g.gain.setValueAtTime(name==="Hat"?0.18:0.5,t);
     g.gain.exponentialRampToValueAtTime(0.001,t+(name==="Hat"?0.05:0.18));
-    src.connect(f).connect(g); src.start(); src.stop(t+0.3);
+    s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+0.25);
   }
 }
-
 function playStep(){
-  const steps=[...stepsEl.children];
-  steps.forEach(s=>s.classList.remove("active"));
-  const step=steps[current];
-  step.classList.add("active");
-  $("stepNow").textContent=current+1;
-  $("nowPlaying").textContent="▶ Step "+(current+1)+" playing";
-  $("prog").style.width=((current+1)/8*100)+"%";
-
-  drumsEl.querySelectorAll(".drumrow").forEach(row=>{
-    const pads=row.querySelectorAll(".pad");
-    pads.forEach(p=>p.classList.remove("active"));
-    pads[current].classList.add("active");
-    if(pads[current].querySelector("input").checked) playDrum(row.dataset.drum);
-  });
-
+  const steps=[...document.querySelectorAll(".step")];
+  steps.forEach((s,i)=>s.classList.toggle("on",i===stepIndex));
+  document.querySelectorAll(".pad").forEach(p=>p.classList.toggle("now",+p.dataset.step===stepIndex));
+  drumNames.forEach(n=>{if(drumState[n][stepIndex])playDrum(n);});
+  const step=steps[stepIndex];
   if(step.querySelector("input").checked){
+    const t=ctx.currentTime;
+    const baseFreq=notes[step.querySelector("select").value]*Math.pow(2,+$("octave").value);
     const osc=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();
-    osc.type=$("wave").value;
-    osc.frequency.value=notes[step.querySelector("select").value]*Math.pow(2,octave);
-    osc.detune.value=detune.value;
-    f.type="lowpass"; f.frequency.value=cutoff.value; f.Q.value=res.value/100*18;
-    g.gain.setValueAtTime(0.25,ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.35);
-    osc.connect(f).connect(g);
-    g.connect(master); g.connect(delayNode); g.connect(reverbNode);
-
-    const target=$("lfoTarget").value;
-    if(target!=="off" && lfoDepth.value>0){
-      const lfo=ctx.createOscillator(),lg=ctx.createGain();
-      lfo.frequency.value=lfoRate.value/10;
-      if(target==="filter"){
-        lg.gain.value=cutoff.value*lfoDepth.value/100;
-        lfo.connect(lg).connect(f.frequency);
-      }else{
-        lg.gain.value=lfoDepth.value*2;
-        lfo.connect(lg).connect(osc.detune);
-      }
-      lfo.start(); lfo.stop(ctx.currentTime+0.4);
+    osc.type=$("wave").value;osc.frequency.value=baseFreq;osc.detune.value=+detune.value;
+    f.type="lowpass";f.frequency.value=+cutoff.value;f.Q.value=+resonance.value;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.38);
+    const lfo=ctx.createOscillator(),lg=ctx.createGain();
+    lfo.frequency.value=+lfoRate.value;
+    if(connections.has("lfo-filter")){lg.gain.value=cutoff.value*lfoAmount.value/100;lfo.connect(lg).connect(f.frequency);}
+    if(connections.has("lfo-pitch")){lg.gain.value=lfoAmount.value;lfo.connect(lg).connect(osc.detune);}
+    osc.connect(f).connect(g);g.connect(master);
+    if(connections.has("osc-delay")){const dg=ctx.createGain();dg.gain.value=delayMix.value/100;g.connect(dg).connect(delayNode);}
+    if(connections.has("osc-reverb")){const rg=ctx.createGain();rg.gain.value=reverbMix.value/100;g.connect(rg).connect(reverbNode);}
+    osc.start(t);osc.stop(t+0.4);lfo.start(t);lfo.stop(t+0.4);
+    if(osc2Mix.value>0){
+      const o2=ctx.createOscillator(),g2=ctx.createGain();
+      o2.type=$("wave2").value;o2.frequency.value=baseFreq*Math.pow(2,+$("osc2Int").value/12);
+      o2.detune.value=+detune.value+6;g2.gain.value=osc2Mix.value/100;
+      o2.connect(g2).connect(f);o2.start(t);o2.stop(t+0.4);
     }
-    osc.start(); osc.stop(ctx.currentTime+0.4);
+    if(subMix.value>0){
+      const sub=ctx.createOscillator(),gs=ctx.createGain();
+      sub.type="sine";sub.frequency.value=baseFreq/2;gs.gain.value=subMix.value/100;
+      sub.connect(gs).connect(f);sub.start(t);sub.stop(t+0.4);
+    }
+    if(noiseMix.value>0){
+      const src=ctx.createBufferSource(),gn=ctx.createGain();
+      src.buffer=noiseBuffer();gn.gain.value=noiseMix.value/100;
+      src.connect(gn).connect(f);src.start(t);src.stop(t+0.4);
+    }
   }
-  current=(current+1)%8;
-  timer=setTimeout(playStep,60000/bpm.value/2);
+  stepIndex=(stepIndex+1)%8;
 }
-
-$("play").onclick=function(){
-  if(!ctx) initAudio();
-  playing=!playing;
-  this.textContent=playing?"⏸ Stop":"▶ Play";
-  if(playing) playStep();
-  else{clearTimeout(timer);[...stepsEl.children].forEach(s=>s.classList.remove("active"));
-    drumsEl.querySelectorAll(".pad").forEach(p=>p.classList.remove("active"));}
+$("play").onclick=()=>{
+  initAudio();ctx.resume();
+  if(playing){clearInterval(timer);playing=false;$("play").textContent="▶ Play";}
+  else{playing=true;$("play").textContent="⏸ Stop";playStep();timer=setInterval(playStep,60000/tempo.value/2);}
+};
+tempo.oninput=()=>{$("tempoVal").textContent=tempo.value+" BPM";if(playing){clearInterval(timer);timer=setInterval(playStep,60000/tempo.value/2);}};
+$("randomize").onclick=()=>{
+  const keys=Object.keys(notes);
+  document.querySelectorAll(".step").forEach(s=>{
+    s.querySelector("select").value=keys[Math.floor(Math.random()*keys.length)];
+    s.querySelector("input").checked=Math.random()>0.2;
+  });
 };
 </script>
 </body>
