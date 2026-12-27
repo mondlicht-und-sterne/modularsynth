@@ -46,7 +46,7 @@
 <h1>▦ Modular Sequencer</h1>
 <div class="sub">
   <span>Build, patch and play, a compact browser synth.</span>
-  <span>v1.0&nbsp; Web Audio&nbsp; <span class="ready">● Ready</span></span>
+  <span>v1.1&nbsp; Web Audio&nbsp; <span class="ready">● Ready</span></span>
 </div>
 
 <div class="module">
@@ -106,13 +106,58 @@
 </div>
 
 <div class="module">
+  <div class="head"><h2>∿ LFO</h2><span class="tag">MODULATION</span></div>
+  <div class="num">04</div>
+  <div class="row">
+    <div class="grow">
+      <label>Rate <span class="val" id="lfoRateVal">2.0 Hz</span></label>
+      <input type="range" id="lfoRate" min="1" max="120" value="20">
+      <label style="margin-top:14px">Depth <span class="val" id="lfoDepthVal">40%</span></label>
+      <input type="range" id="lfoDepth" min="0" max="100" value="40">
+    </div>
+    <div class="grow">
+      <label>Ziel</label>
+      <select id="lfoTarget">
+        <option value="filter">Filter Cutoff</option>
+        <option value="pitch">Tonhöhe</option>
+        <option value="off">Aus</option>
+      </select>
+    </div>
+    <svg width="150" height="70"><path d="M0,35 Q18,5 37,35 T75,35 T112,35 T150,35" fill="none" stroke="#ffe600" stroke-width="2"/></svg>
+  </div>
+</div>
+
+<div class="module">
+  <div class="head"><h2>◉ Delay</h2><span class="tag">ECHO</span></div>
+  <div class="num">05</div>
+  <div class="row">
+    <div class="grow">
+      <label>Time <span class="val" id="delayTimeVal">375 ms</span></label>
+      <input type="range" id="delayTime" min="50" max="1000" value="375">
+      <label style="margin-top:14px">Feedback <span class="val" id="delayFbVal">35%</span></label>
+      <input type="range" id="delayFb" min="0" max="80" value="35">
+    </div>
+    <div class="grow">
+      <label>Mix <span class="val" id="delayMixVal">25%</span></label>
+      <input type="range" id="delayMix" min="0" max="80" value="25">
+    </div>
+    <svg width="150" height="70">
+      <rect x="5" y="15" width="12" height="40" fill="#ffe600"/>
+      <rect x="45" y="22" width="12" height="33" fill="#ffe60099"/>
+      <rect x="85" y="30" width="12" height="25" fill="#ffe60066"/>
+      <rect x="125" y="38" width="12" height="17" fill="#ffe60033"/>
+    </svg>
+  </div>
+</div>
+
+<div class="module">
   <div class="head">
     <h2>▦ Sequencer</h2>
     <span><span class="tag">8 STEPS&nbsp;</span>
     <button class="small" id="clear">Clear</button>
     <button class="small" id="random">Randomize</button></span>
   </div>
-  <div class="num">04</div>
+  <div class="num">06</div>
   <div class="steps" id="steps"></div>
   <div class="progress"><i id="prog"></i></div>
   <div class="foot">
@@ -143,20 +188,23 @@ document.querySelectorAll(".oct button").forEach(b=>b.onclick=()=>{
   b.classList.add("on"); octave=+b.dataset.oct;
 });
 
-const bpm=document.getElementById("bpm");
-bpm.oninput=()=>{
-  document.getElementById("bpmVal").textContent=bpm.value+" BPM";
-  document.getElementById("bpmBig").textContent=bpm.value;
-};
-const cutoff=document.getElementById("cutoff"), res=document.getElementById("res"), detune=document.getElementById("detune");
-cutoff.oninput=()=>document.getElementById("cutVal").textContent=cutoff.value+" Hz";
-res.oninput=()=>document.getElementById("resVal").textContent=(res.value/100).toFixed(2);
-detune.oninput=()=>document.getElementById("detVal").textContent=detune.value+" ct";
+const $=id=>document.getElementById(id);
+const bpm=$("bpm"),cutoff=$("cutoff"),res=$("res"),detune=$("detune");
+const lfoRate=$("lfoRate"),lfoDepth=$("lfoDepth");
+const delayTime=$("delayTime"),delayFb=$("delayFb"),delayMix=$("delayMix");
 
-document.getElementById("clear").onclick=()=>
-  stepsEl.querySelectorAll("input").forEach(c=>c.checked=false);
+bpm.oninput=()=>{$("bpmVal").textContent=bpm.value+" BPM";$("bpmBig").textContent=bpm.value;};
+cutoff.oninput=()=>$("cutVal").textContent=cutoff.value+" Hz";
+res.oninput=()=>$("resVal").textContent=(res.value/100).toFixed(2);
+detune.oninput=()=>$("detVal").textContent=detune.value+" ct";
+lfoRate.oninput=()=>$("lfoRateVal").textContent=(lfoRate.value/10).toFixed(1)+" Hz";
+lfoDepth.oninput=()=>$("lfoDepthVal").textContent=lfoDepth.value+"%";
+delayTime.oninput=()=>{$("delayTimeVal").textContent=delayTime.value+" ms";if(delayNode)delayNode.delayTime.value=delayTime.value/1000;};
+delayFb.oninput=()=>{$("delayFbVal").textContent=delayFb.value+"%";if(fbNode)fbNode.gain.value=delayFb.value/100;};
+delayMix.oninput=()=>{$("delayMixVal").textContent=delayMix.value+"%";if(mixNode)mixNode.gain.value=delayMix.value/100;};
 
-document.getElementById("random").onclick=()=>{
+$("clear").onclick=()=>stepsEl.querySelectorAll("input").forEach(c=>c.checked=false);
+$("random").onclick=()=>{
   const keys=Object.keys(notes);
   stepsEl.querySelectorAll(".step").forEach(s=>{
     s.querySelector("input").checked=Math.random()>0.2;
@@ -164,33 +212,59 @@ document.getElementById("random").onclick=()=>{
   });
 };
 
-let ctx,playing=false,current=0,timer;
+let ctx,playing=false,current=0,timer,delayNode,fbNode,mixNode,master;
+
+function initAudio(){
+  ctx=new AudioContext();
+  master=ctx.createGain(); master.connect(ctx.destination);
+  delayNode=ctx.createDelay(2); delayNode.delayTime.value=delayTime.value/1000;
+  fbNode=ctx.createGain(); fbNode.gain.value=delayFb.value/100;
+  mixNode=ctx.createGain(); mixNode.gain.value=delayMix.value/100;
+  delayNode.connect(fbNode).connect(delayNode);
+  delayNode.connect(mixNode).connect(ctx.destination);
+}
+
 function playStep(){
   const steps=[...stepsEl.children];
   steps.forEach(s=>s.classList.remove("active"));
   const step=steps[current];
   step.classList.add("active");
-  document.getElementById("stepNow").textContent=current+1;
-  document.getElementById("nowPlaying").textContent="▶ Step "+(current+1)+" playing";
-  document.getElementById("prog").style.width=((current+1)/8*100)+"%";
+  $("stepNow").textContent=current+1;
+  $("nowPlaying").textContent="▶ Step "+(current+1)+" playing";
+  $("prog").style.width=((current+1)/8*100)+"%";
 
   if(step.querySelector("input").checked){
     const osc=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();
-    osc.type=document.getElementById("wave").value;
+    osc.type=$("wave").value;
     osc.frequency.value=notes[step.querySelector("select").value]*Math.pow(2,octave);
     osc.detune.value=detune.value;
     f.type="lowpass"; f.frequency.value=cutoff.value; f.Q.value=res.value/100*18;
     g.gain.setValueAtTime(0.25,ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.35);
-    osc.connect(f).connect(g).connect(ctx.destination);
+    osc.connect(f).connect(g);
+    g.connect(master); g.connect(delayNode);
+
+    const target=$("lfoTarget").value;
+    if(target!=="off" && lfoDepth.value>0){
+      const lfo=ctx.createOscillator(),lg=ctx.createGain();
+      lfo.frequency.value=lfoRate.value/10;
+      if(target==="filter"){
+        lg.gain.value=cutoff.value*lfoDepth.value/100;
+        lfo.connect(lg).connect(f.frequency);
+      }else{
+        lg.gain.value=lfoDepth.value*2;
+        lfo.connect(lg).connect(osc.detune);
+      }
+      lfo.start(); lfo.stop(ctx.currentTime+0.4);
+    }
     osc.start(); osc.stop(ctx.currentTime+0.4);
   }
   current=(current+1)%8;
   timer=setTimeout(playStep,60000/bpm.value/2);
 }
 
-document.getElementById("play").onclick=function(){
-  if(!ctx) ctx=new AudioContext();
+$("play").onclick=function(){
+  if(!ctx) initAudio();
   playing=!playing;
   this.textContent=playing?"⏸ Stop":"▶ Play";
   if(playing) playStep();
