@@ -15,14 +15,17 @@ h1{color:#ffe600;font-size:44px;margin:0}
 h2{margin:0;font-size:26px}
 .tag{border:1px solid #ffe600;color:#ffe600;border-radius:20px;padding:4px 12px;font-size:12px}
 .num{position:absolute;right:18px;top:58px;color:#26335f;font-size:42px;font-weight:bold}
-.row{display:flex;gap:18px;flex-wrap:wrap}
-.grow{flex:1;min-width:200px}
-label{display:block;color:#c7d2ea;margin-bottom:8px}
-.val{color:#ffe600}
-input[type=range]{width:100%;accent-color:#ffe600}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.grow{flex:0 0 92px;text-align:center}
+.grow:has(select){flex:1;min-width:170px;text-align:left}
+label{display:block;color:#c7d2ea;margin-bottom:8px;font-size:14px}
+.val{color:#ffe600;display:block;margin-top:4px}
+input[type=range]{display:none}
 select{background:#111a3d;color:#fff;border:1px solid #33477f;border-radius:8px;padding:9px;width:100%}
 button{background:#ffe600;border:0;border-radius:10px;padding:12px 22px;font-weight:bold;cursor:pointer}
 button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 14px}
+.pot{width:64px;height:64px;margin:2px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a3566,#0a0f2a);border:3px solid #ffe600;position:relative;cursor:ns-resize;touch-action:none;user-select:none}
+.pot:after{content:"";position:absolute;left:50%;top:5px;width:4px;height:18px;margin-left:-2px;background:#ffe600;border-radius:4px}
 .patch{position:relative;display:flex;justify-content:space-between;padding:10px 30px}
 .patch svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .patch path{pointer-events:stroke;cursor:pointer}
@@ -39,20 +42,20 @@ button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 
 .pad{height:42px;border-radius:9px;background:#111a3d;border:1px solid #26335f;cursor:pointer}
 .pad.active{background:#ffe600}
 .pad.now{outline:3px solid #fff}
-@media(max-width:640px){.steps{grid-template-columns:repeat(2,1fr)}h1{font-size:34px}}
+@media(max-width:640px){.steps{grid-template-columns:repeat(2,1fr)}h1{font-size:34px}body{padding:14px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Modular Sequencer</h1>
-<p class="sub">Kabel stecken, Regler drehen, Play drücken.</p>
+<p class="sub">Kabel stecken, Potis drehen, Play drücken. Poti hoch und runter ziehen.</p>
 
 <div class="module">
 <div class="head"><h2>▶ Transport</h2><span class="tag">MASTER</span></div><div class="num">01</div>
 <div class="row">
 <div><button id="play">▶ Play</button></div>
 <div class="grow"><label>Tempo <span class="val" id="tempoVal">120 BPM</span></label><input type="range" id="tempo" min="60" max="180" value="120"></div>
-<div class="grow"><label>Master Volume <span class="val" id="volVal">80%</span></label><input type="range" id="volume" min="0" max="100" value="80"></div>
+<div class="grow"><label>Volume <span class="val" id="volVal">80%</span></label><input type="range" id="volume" min="0" max="100" value="80"></div>
 </div>
 </div>
 
@@ -68,18 +71,11 @@ button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 
 <div class="module">
 <div class="head"><h2>∿ Oszillator 2 / Sub / Noise</h2><span class="tag">MORE SOUND</span></div><div class="num">02b</div>
 <div class="row">
-<div class="grow">
-<label>Osc 2 Waveform</label><select id="wave2"><option>square</option><option>sawtooth</option><option>sine</option><option>triangle</option></select>
-<label style="margin-top:14px">Osc 2 Mix <span class="val" id="osc2Val">35%</span></label><input type="range" id="osc2Mix" min="0" max="80" value="35">
-</div>
-<div class="grow">
-<label>Osc 2 Intervall</label><select id="osc2Int"><option value="-12">-12 Oktave tiefer</option><option value="-5">-5</option><option value="0" selected>0 gleicher Ton</option><option value="7">+7 Quinte</option><option value="12">+12 Oktave höher</option></select>
-<label style="margin-top:14px">Sub Mix <span class="val" id="subVal">30%</span></label><input type="range" id="subMix" min="0" max="80" value="30">
-</div>
-<div class="grow">
-<label>Noise Mix <span class="val" id="noiseVal">0%</span></label><input type="range" id="noiseMix" min="0" max="50" value="0">
-<p style="color:#93a4c4">Noise langsam hochdrehen.</p>
-</div>
+<div class="grow"><label>Osc 2 Waveform</label><select id="wave2"><option>square</option><option>sawtooth</option><option>sine</option><option>triangle</option></select></div>
+<div class="grow"><label>Osc 2 Mix <span class="val" id="osc2Val">35%</span></label><input type="range" id="osc2Mix" min="0" max="80" value="35"></div>
+<div class="grow"><label>Osc 2 Intervall</label><select id="osc2Int"><option value="-12">-12 Oktave tiefer</option><option value="-5">-5</option><option value="0" selected>0 gleicher Ton</option><option value="7">+7 Quinte</option><option value="12">+12 Oktave höher</option></select></div>
+<div class="grow"><label>Sub Mix <span class="val" id="subVal">30%</span></label><input type="range" id="subMix" min="0" max="80" value="30"></div>
+<div class="grow"><label>Noise Mix <span class="val" id="noiseVal">0%</span></label><input type="range" id="noiseMix" min="0" max="50" value="0"></div>
 </div>
 </div>
 
@@ -138,27 +134,51 @@ button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 
 <div class="head"><h2>● Drums</h2><span class="tag">KICK SNARE HAT</span></div><div class="num">08</div>
 <div class="drums" id="drums"></div>
 </div>
-
 </div>
+
 <script>
+// Aus jedem Schieberegler einen Poti machen
+document.querySelectorAll('input[type="range"]').forEach(input=>{
+  const pot=document.createElement("div");
+  pot.className="pot";
+  input.after(pot);
+  const min=+input.min,max=+input.max,step=+(input.step||1);
+  function draw(){
+    const p=(+input.value-min)/(max-min);
+    pot.style.transform=`rotate(${-135+p*270}deg)`;
+  }
+  function set(v){
+    v=Math.round(v/step)*step;
+    input.value=Math.max(min,Math.min(max,v));
+    draw();
+    input.dispatchEvent(new Event("input"));
+  }
+  let startY,startV;
+  pot.onpointerdown=e=>{startY=e.clientY;startV=+input.value;pot.setPointerCapture(e.pointerId);};
+  pot.onpointermove=e=>{if(startY!==undefined)set(startV+(startY-e.clientY)*(max-min)/150);};
+  pot.onpointerup=()=>startY=undefined;
+  pot.onwheel=e=>{e.preventDefault();set(+input.value-Math.sign(e.deltaY)*(max-min)/40);};
+  pot.ondblclick=()=>set((min+max)/2);
+  draw();
+});
+
 const $=id=>document.getElementById(id);
 const notes={C:261.63,D:293.66,E:329.63,F:349.23,G:392,A:440,B:493.88,C2:523.25};
 const melody=["C","E","G","C2","B","G","E","D"];
 let ctx,master,delayNode,reverbNode,playing=false,stepIndex=0,timer;
 
-const stepsEl=$("steps");
 melody.forEach((n,i)=>{
   const d=document.createElement("div");d.className="step";
   d.innerHTML=`<label><input type="checkbox" checked> Schritt ${i+1}</label>
   <select>${Object.keys(notes).map(k=>`<option ${k===n?"selected":""}>${k}</option>`).join("")}</select>`;
-  stepsEl.appendChild(d);
+  $("steps").appendChild(d);
 });
 
 const drumNames=["Kick","Snare","Hat"],drumState={Kick:[1,0,0,0,1,0,0,0],Snare:[0,0,1,0,0,0,1,0],Hat:[1,1,1,1,1,1,1,1]};
 drumNames.forEach(name=>{
   const l=document.createElement("div");l.textContent=name;$("drums").appendChild(l);
   drumState[name].forEach((v,i)=>{
-    const p=document.createElement("div");p.className="pad"+(v?" active":"");p.dataset.drum=name;p.dataset.step=i;
+    const p=document.createElement("div");p.className="pad"+(v?" active":"");p.dataset.step=i;
     p.onclick=()=>{drumState[name][i]=drumState[name][i]?0:1;p.classList.toggle("active");};
     $("drums").appendChild(p);
   });
@@ -173,7 +193,7 @@ const subMix=bind("subMix","subVal",v=>v+"%");
 const noiseMix=bind("noiseMix","noiseVal",v=>v+"%");
 const cutoff=bind("cutoff","cutoffVal",v=>v+" Hz");
 const resonance=bind("resonance","resVal",v=>v);
-const lfoRate=bind("lfoRate","lfoRateVal",v=>v+" Hz");
+const lfoRate=bind("lfoRate","lfoRateVal",v=>(+v).toFixed(1)+" Hz");
 const lfoAmount=bind("lfoAmount","lfoAmtVal",v=>v+"%");
 const delayMix=bind("delayMix","delayVal",v=>v+"%");
 const reverbMix=bind("reverbMix","reverbVal",v=>v+"%");
