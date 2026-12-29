@@ -6,26 +6,28 @@
 <title>Modular Sequencer</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#070b1d;color:#fff;font-family:Arial,sans-serif;padding:24px}
-.wrap{max-width:980px;margin:auto}
-h1{color:#ffe600;font-size:44px;margin:0}
-.sub{color:#93a4c4;margin:6px 0 24px}
-.module{position:relative;border:2px solid #ffe600;border-radius:16px;padding:20px;margin:18px 0;background:#0b1230}
-.head{display:flex;justify-content:space-between;align-items:center}
-h2{margin:0;font-size:26px}
-.tag{border:1px solid #ffe600;color:#ffe600;border-radius:20px;padding:4px 12px;font-size:12px}
-.num{position:absolute;right:18px;top:58px;color:#26335f;font-size:42px;font-weight:bold}
-.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
-.grow{flex:0 0 92px;text-align:center}
-.grow:has(select){flex:1;min-width:170px;text-align:left}
+body{margin:0;background:#070b1d;color:#fff;font-family:Arial,sans-serif;padding:20px}
+.wrap{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+h1{color:#ffe600;font-size:44px;margin:0;grid-column:1/-1}
+.sub{color:#93a4c4;margin:0 0 6px;grid-column:1/-1}
+.module{position:relative;border:2px solid #ffe600;border-radius:16px;padding:16px;background:#0b1230}
+.module.wide{grid-column:1/-1}
+.module.double{grid-column:span 2}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2{margin:0;font-size:22px}
+.tag{border:1px solid #ffe600;color:#ffe600;border-radius:20px;padding:4px 10px;font-size:11px;white-space:nowrap}
+.num{position:absolute;right:14px;bottom:8px;color:#26335f;font-size:34px;font-weight:bold}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:12px}
+.grow{flex:0 0 88px;text-align:center}
+.grow:has(select){flex:1;min-width:150px;text-align:left}
 label{display:block;color:#c7d2ea;margin-bottom:8px;font-size:14px}
 .val{color:#ffe600;display:block;margin-top:4px}
 input[type=range]{display:none}
 select{background:#111a3d;color:#fff;border:1px solid #33477f;border-radius:8px;padding:9px;width:100%}
 button{background:#ffe600;border:0;border-radius:10px;padding:12px 22px;font-weight:bold;cursor:pointer}
 button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 14px}
-.pot{width:64px;height:64px;margin:2px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a3566,#0a0f2a);border:3px solid #ffe600;position:relative;cursor:ns-resize;touch-action:none;user-select:none}
-.pot:after{content:"";position:absolute;left:50%;top:5px;width:4px;height:18px;margin-left:-2px;background:#ffe600;border-radius:4px}
+.pot{width:60px;height:60px;margin:2px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a3566,#0a0f2a);border:3px solid #ffe600;position:relative;cursor:ns-resize;touch-action:none;user-select:none}
+.pot:after{content:"";position:absolute;left:50%;top:5px;width:4px;height:17px;margin-left:-2px;background:#ffe600;border-radius:4px}
 .patch{position:relative;display:flex;justify-content:space-between;padding:10px 30px}
 .patch svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .patch path{pointer-events:stroke;cursor:pointer}
@@ -34,15 +36,16 @@ button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 
 .jack i{width:22px;height:22px;border-radius:50%;background:#050816;border:3px solid #ffe600;display:block}
 .jack.sel i{background:#ffe600;box-shadow:0 0 14px #ffe600}
 .jacks.right .jack{flex-direction:row-reverse}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
 .step{background:#111a3d;border:1px solid #26335f;border-radius:12px;padding:12px}
 .step.on{border-color:#ffe600;box-shadow:0 0 14px #ffe60066}
 .step label{display:flex;gap:8px;align-items:center}
-.drums{display:grid;grid-template-columns:70px repeat(8,1fr);gap:8px;align-items:center}
+.drums{display:grid;grid-template-columns:70px repeat(8,1fr);gap:8px;align-items:center;margin-top:12px}
 .pad{height:42px;border-radius:9px;background:#111a3d;border:1px solid #26335f;cursor:pointer}
 .pad.active{background:#ffe600}
 .pad.now{outline:3px solid #fff}
-@media(max-width:640px){.steps{grid-template-columns:repeat(2,1fr)}h1{font-size:34px}body{padding:14px}}
+@media(max-width:850px){.wrap{grid-template-columns:1fr 1fr}.module.double{grid-column:span 2}}
+@media(max-width:560px){.wrap{grid-template-columns:1fr}.module.double{grid-column:span 1}.steps{grid-template-columns:repeat(2,1fr)}h1{font-size:34px}body{padding:12px}}
 </style>
 </head>
 <body>
@@ -60,26 +63,6 @@ button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 
 </div>
 
 <div class="module">
-<div class="head"><h2>∿ Oszillator</h2><span class="tag">OSC 1</span></div><div class="num">02</div>
-<div class="row">
-<div class="grow"><label>Waveform</label><select id="wave"><option>sawtooth</option><option>square</option><option>sine</option><option>triangle</option></select></div>
-<div class="grow"><label>Detune <span class="val" id="detuneVal">0 Cent</span></label><input type="range" id="detune" min="-100" max="100" value="0"></div>
-<div class="grow"><label>Oktave</label><select id="octave"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></div>
-</div>
-</div>
-
-<div class="module">
-<div class="head"><h2>∿ Oszillator 2 / Sub / Noise</h2><span class="tag">MORE SOUND</span></div><div class="num">02b</div>
-<div class="row">
-<div class="grow"><label>Osc 2 Waveform</label><select id="wave2"><option>square</option><option>sawtooth</option><option>sine</option><option>triangle</option></select></div>
-<div class="grow"><label>Osc 2 Mix <span class="val" id="osc2Val">35%</span></label><input type="range" id="osc2Mix" min="0" max="80" value="35"></div>
-<div class="grow"><label>Osc 2 Intervall</label><select id="osc2Int"><option value="-12">-12 Oktave tiefer</option><option value="-5">-5</option><option value="0" selected>0 gleicher Ton</option><option value="7">+7 Quinte</option><option value="12">+12 Oktave höher</option></select></div>
-<div class="grow"><label>Sub Mix <span class="val" id="subVal">30%</span></label><input type="range" id="subMix" min="0" max="80" value="30"></div>
-<div class="grow"><label>Noise Mix <span class="val" id="noiseVal">0%</span></label><input type="range" id="noiseMix" min="0" max="50" value="0"></div>
-</div>
-</div>
-
-<div class="module">
 <div class="head"><h2>◐ Filter</h2><span class="tag">TONE</span></div><div class="num">03</div>
 <div class="row">
 <div class="grow"><label>Cutoff <span class="val" id="cutoffVal">2400 Hz</span></label><input type="range" id="cutoff" min="100" max="8000" value="2400"></div>
@@ -90,10 +73,29 @@ button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 
 <div class="module">
 <div class="head"><h2>〰 LFO</h2><span class="tag">MODULATION</span></div><div class="num">04</div>
 <div class="row">
-<div class="grow"><label>Rate <span class="val" id="lfoRateVal">2 Hz</span></label><input type="range" id="lfoRate" min="0" max="12" step="0.1" value="2"></div>
+<div class="grow"><label>Rate <span class="val" id="lfoRateVal">2.0 Hz</span></label><input type="range" id="lfoRate" min="0" max="12" step="0.1" value="2"></div>
 <div class="grow"><label>Amount <span class="val" id="lfoAmtVal">40%</span></label><input type="range" id="lfoAmount" min="0" max="100" value="40"></div>
 </div>
-<p style="color:#93a4c4">Ziel steckst du unten in der Patchbay: LFO zu Filter oder LFO zu Pitch.</p>
+</div>
+
+<div class="module">
+<div class="head"><h2>∿ Oszillator</h2><span class="tag">OSC 1</span></div><div class="num">02</div>
+<div class="row">
+<div class="grow"><label>Waveform</label><select id="wave"><option>sawtooth</option><option>square</option><option>sine</option><option>triangle</option></select></div>
+<div class="grow"><label>Detune <span class="val" id="detuneVal">0 Cent</span></label><input type="range" id="detune" min="-100" max="100" value="0"></div>
+<div class="grow"><label>Oktave</label><select id="octave"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></div>
+</div>
+</div>
+
+<div class="module double">
+<div class="head"><h2>∿ Oszillator 2 / Sub / Noise</h2><span class="tag">MORE SOUND</span></div><div class="num">02b</div>
+<div class="row">
+<div class="grow"><label>Osc 2 Wave</label><select id="wave2"><option>square</option><option>sawtooth</option><option>sine</option><option>triangle</option></select></div>
+<div class="grow"><label>Osc 2 Mix <span class="val" id="osc2Val">35%</span></label><input type="range" id="osc2Mix" min="0" max="80" value="35"></div>
+<div class="grow"><label>Intervall</label><select id="osc2Int"><option value="-12">-12 Oktave tiefer</option><option value="-5">-5</option><option value="0" selected>0 gleicher Ton</option><option value="7">+7 Quinte</option><option value="12">+12 Oktave höher</option></select></div>
+<div class="grow"><label>Sub Mix <span class="val" id="subVal">30%</span></label><input type="range" id="subMix" min="0" max="80" value="30"></div>
+<div class="grow"><label>Noise Mix <span class="val" id="noiseVal">0%</span></label><input type="range" id="noiseMix" min="0" max="50" value="0"></div>
+</div>
 </div>
 
 <div class="module">
@@ -104,9 +106,9 @@ button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 
 </div>
 </div>
 
-<div class="module">
+<div class="module double">
 <div class="head"><h2>◎ Patchbay</h2><span class="tag">KABEL</span></div><div class="num">06</div>
-<p style="color:#93a4c4">Erst Ausgang links klicken, dann Eingang rechts. Kabel anklicken löscht es.</p>
+<p style="color:#93a4c4">Erst Ausgang links klicken, dann Eingang rechts. Kabel anklicken löscht es. LFO zu Filter oder Pitch, Osc zu Delay oder Reverb.</p>
 <div class="patch" id="patch">
 <svg id="cables"></svg>
 <div class="jacks">
@@ -124,35 +126,24 @@ button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 
 <button class="small" id="cableClear">Alle Kabel weg</button>
 </div>
 
-<div class="module">
+<div class="module wide">
 <div class="head"><h2>▦ Sequencer</h2><span class="tag">8 STEPS</span></div><div class="num">07</div>
 <div class="steps" id="steps"></div>
 <p><button class="small" id="randomize">🎲 Randomize</button></p>
 </div>
 
-<div class="module">
+<div class="module wide">
 <div class="head"><h2>● Drums</h2><span class="tag">KICK SNARE HAT</span></div><div class="num">08</div>
 <div class="drums" id="drums"></div>
 </div>
 </div>
 
 <script>
-// Aus jedem Schieberegler einen Poti machen
 document.querySelectorAll('input[type="range"]').forEach(input=>{
-  const pot=document.createElement("div");
-  pot.className="pot";
-  input.after(pot);
+  const pot=document.createElement("div");pot.className="pot";input.after(pot);
   const min=+input.min,max=+input.max,step=+(input.step||1);
-  function draw(){
-    const p=(+input.value-min)/(max-min);
-    pot.style.transform=`rotate(${-135+p*270}deg)`;
-  }
-  function set(v){
-    v=Math.round(v/step)*step;
-    input.value=Math.max(min,Math.min(max,v));
-    draw();
-    input.dispatchEvent(new Event("input"));
-  }
+  function draw(){const p=(+input.value-min)/(max-min);pot.style.transform=`rotate(${-135+p*270}deg)`;}
+  function set(v){v=Math.round(v/step)*step;input.value=Math.max(min,Math.min(max,v));draw();input.dispatchEvent(new Event("input"));}
   let startY,startV;
   pot.onpointerdown=e=>{startY=e.clientY;startV=+input.value;pot.setPointerCapture(e.pointerId);};
   pot.onpointermove=e=>{if(startY!==undefined)set(startV+(startY-e.clientY)*(max-min)/150);};
