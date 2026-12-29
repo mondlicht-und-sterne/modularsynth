@@ -106,6 +106,14 @@ button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 
 </div>
 </div>
 
+<div class="module">
+<div class="head"><h2>⚡ Distortion</h2><span class="tag">DRIVE</span></div><div class="num">05b</div>
+<div class="row">
+<div class="grow"><label>Drive <span class="val" id="driveVal">20</span></label><input type="range" id="drive" min="0" max="100" value="20"></div>
+<div class="grow"><label>Mix <span class="val" id="distMixVal">0%</span></label><input type="range" id="distMix" min="0" max="100" value="0"></div>
+</div>
+</div>
+
 <div class="module double">
 <div class="head"><h2>◎ Patchbay</h2><span class="tag">KABEL</span></div><div class="num">06</div>
 <p style="color:#93a4c4">Erst Ausgang links klicken, dann Eingang rechts. Kabel anklicken löscht es. LFO zu Filter oder Pitch, Osc zu Delay oder Reverb.</p>
@@ -188,6 +196,8 @@ const lfoRate=bind("lfoRate","lfoRateVal",v=>(+v).toFixed(1)+" Hz");
 const lfoAmount=bind("lfoAmount","lfoAmtVal",v=>v+"%");
 const delayMix=bind("delayMix","delayVal",v=>v+"%");
 const reverbMix=bind("reverbMix","reverbVal",v=>v+"%");
+const drive=bind("drive","driveVal",v=>v);
+const distMix=bind("distMix","distMixVal",v=>v+"%");
 volume.oninput=()=>{$("volVal").textContent=volume.value+"%";if(master)master.gain.value=volume.value/100;};
 
 const connections=new Set(["lfo-filter","osc-delay","osc-reverb"]);
@@ -268,6 +278,14 @@ function playStep(){
     if(connections.has("lfo-filter")){lg.gain.value=cutoff.value*lfoAmount.value/100;lfo.connect(lg).connect(f.frequency);}
     if(connections.has("lfo-pitch")){lg.gain.value=lfoAmount.value;lfo.connect(lg).connect(osc.detune);}
     osc.connect(f).connect(g);g.connect(master);
+    if(distMix.value>0){
+      const shaper=ctx.createWaveShaper();
+      const k=+drive.value,curve=new Float32Array(256);
+      for(let i=0;i<256;i++){const x=i/128-1;curve[i]=(1+k)*x/(1+k*Math.abs(x));}
+      shaper.curve=curve;
+      const wet=ctx.createGain();wet.gain.value=distMix.value/100;
+      g.connect(shaper).connect(wet).connect(master);
+    }
     if(connections.has("osc-delay")){const dg=ctx.createGain();dg.gain.value=delayMix.value/100;g.connect(dg).connect(delayNode);}
     if(connections.has("osc-reverb")){const rg=ctx.createGain();rg.gain.value=reverbMix.value/100;g.connect(rg).connect(reverbNode);}
     osc.start(t);osc.stop(t+0.4);lfo.start(t);lfo.stop(t+0.4);
