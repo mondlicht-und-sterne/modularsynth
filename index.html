@@ -5,204 +5,156 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Modular Sequencer</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#070b1d;color:#fff;font-family:Arial,sans-serif;padding:20px}
+*{box-sizing:border-box}body{margin:0;background:#070b1d;color:#fff;font-family:Arial,sans-serif;padding:20px}
 .wrap{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-h1{color:#ffe600;font-size:44px;margin:0;grid-column:1/-1}
-.sub{color:#93a4c4;margin:0 0 6px;grid-column:1/-1}
+h1{color:#ffe600;font-size:44px;margin:0;grid-column:1/-1}.sub{color:#93a4c4;margin:0 0 6px;grid-column:1/-1}
 .module{position:relative;border:2px solid #ffe600;border-radius:16px;padding:16px;background:#0b1230}
-.module.wide{grid-column:1/-1}
-.module.double{grid-column:span 2}
-.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-h2{margin:0;font-size:22px}
+.module.wide{grid-column:1/-1}.module.double{grid-column:span 2}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}h2{margin:0;font-size:22px}
 .tag{border:1px solid #ffe600;color:#ffe600;border-radius:20px;padding:4px 10px;font-size:11px;white-space:nowrap}
 .num{position:absolute;right:14px;bottom:8px;color:#26335f;font-size:34px;font-weight:bold}
 .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:12px}
-.grow{flex:0 0 88px;text-align:center}
-.grow:has(select){flex:1;min-width:140px;text-align:left}
-label{display:block;color:#c7d2ea;margin-bottom:8px;font-size:14px}
-.val{color:#ffe600;display:block;margin-top:4px}
-input[type=range]{display:none}
-select{background:#111a3d;color:#fff;border:1px solid #33477f;border-radius:8px;padding:9px;width:100%}
+.grow{flex:0 0 88px;text-align:center}.grow:has(select){flex:1;min-width:140px;text-align:left}
+label{display:block;color:#c7d2ea;margin-bottom:8px;font-size:14px}.val{color:#ffe600;display:block;margin-top:4px}
+input[type=range]{display:none}select{background:#111a3d;color:#fff;border:1px solid #33477f;border-radius:8px;padding:9px;width:100%}
 button{background:#ffe600;border:0;border-radius:10px;padding:12px 20px;font-weight:bold;cursor:pointer}
 button.small{background:#16235c;color:#fff;border:1px solid #ffe600;padding:8px 14px}
+button.mute.off{opacity:.35;background:#0b1230}
 .pot{width:60px;height:60px;margin:2px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a3566,#0a0f2a);border:3px solid #ffe600;position:relative;cursor:ns-resize;touch-action:none;user-select:none}
 .pot:after{content:"";position:absolute;left:50%;top:5px;width:4px;height:17px;margin-left:-2px;background:#ffe600;border-radius:4px}
 .patch{position:relative;display:flex;justify-content:space-between;padding:10px 30px}
-.patch svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.patch path{pointer-events:stroke;cursor:pointer}
-.jacks{display:flex;flex-direction:column;gap:22px;z-index:1}
-.jack{display:flex;align-items:center;gap:10px;cursor:pointer;color:#c7d2ea}
-.jack i{width:22px;height:22px;border-radius:50%;background:#050816;border:3px solid #ffe600;display:block}
-.jack.sel i{background:#ffe600;box-shadow:0 0 14px #ffe600}
+.patch svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.patch path{pointer-events:stroke;cursor:pointer}
+.jacks{display:flex;flex-direction:column;gap:22px;z-index:1}.jack{display:flex;align-items:center;gap:10px;cursor:pointer;color:#c7d2ea}
+.jack i{width:22px;height:22px;border-radius:50%;background:#050816;border:3px solid #ffe600;display:block}.jack.sel i{background:#ffe600;box-shadow:0 0 14px #ffe600}
 .jacks.right .jack{flex-direction:row-reverse}
 .steps{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:12px}
-.step{background:#111a3d;border:1px solid #26335f;border-radius:10px;padding:8px}
-.step.on{border-color:#ffe600;box-shadow:0 0 14px #ffe60066}
+.step{background:#111a3d;border:1px solid #26335f;border-radius:10px;padding:8px}.step.on{border-color:#ffe600;box-shadow:0 0 14px #ffe60066}
 .step label{display:flex;gap:6px;align-items:center;font-size:12px}
 .drums{display:grid;grid-template-columns:60px repeat(16,1fr);gap:5px;align-items:center;margin-top:12px;font-size:13px}
-.pad{height:34px;border-radius:7px;background:#111a3d;border:1px solid #26335f;cursor:pointer}
-.pad.active{background:#ffe600}
-.pad.now{outline:3px solid #fff}
+.pad{height:34px;border-radius:7px;background:#111a3d;border:1px solid #26335f;cursor:pointer}.pad.active{background:#ffe600}.pad.now{outline:3px solid #fff}
 canvas{width:100%;height:110px;background:#050816;border:1px solid #26335f;border-radius:10px;margin-top:12px}
+.keys{display:flex;gap:4px;margin-top:14px}.key{flex:1;height:130px;background:#fff;color:#111;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;font-weight:bold;cursor:pointer;user-select:none;touch-action:none}
+.key.black{background:#111;color:#fff;height:88px;margin:0 -18px;z-index:2;flex:.65}.key:active,.key.hit{background:#ffe600;color:#111}
 @media(max-width:850px){.wrap{grid-template-columns:1fr 1fr}.module.double{grid-column:span 2}.steps{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:560px){.wrap{grid-template-columns:1fr}.module.double{grid-column:span 1}h1{font-size:34px}body{padding:12px}.drums{grid-template-columns:48px repeat(16,1fr);gap:3px}}
+@media(max-width:560px){.wrap{grid-template-columns:1fr}.module.double{grid-column:span 1}h1{font-size:34px}body{padding:12px}.drums{grid-template-columns:48px repeat(16,1fr);gap:3px}.key.black{margin:0 -10px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Modular Sequencer</h1>
-<p class="sub">Kabel stecken, Potis drehen, Play drücken. Poti hoch und runter ziehen, Doppelklick setzt Mitte.</p>
+<p class="sub">Kabel stecken, Potis drehen, Play drücken. Erst nur Bass, dann Drums und Melodie dazu.</p>
 
-<div class="module">
-<div class="head"><h2>▶ Transport</h2><span class="tag">MASTER</span></div><div class="num">01</div>
-<div class="row">
-<div><button id="play">▶ Play</button><p><button class="small" id="preset">🔗 Preset Link kopieren</button></p></div>
+<div class="module"><div class="head"><h2>▶ Transport</h2><span class="tag">MASTER</span></div><div class="num">01</div>
+<div class="row"><div><button id="play">▶ Play</button>
+<p><button class="small mute" id="muteMel">Melodie an</button>
+<button class="small mute" id="muteBass">Bass an</button>
+<button class="small mute" id="muteDrum">Drums an</button></p>
+<p><button class="small" id="preset">🔗 Preset Link kopieren</button></p></div>
 <div class="grow"><label>Tempo <span class="val" id="tempoVal">120 BPM</span></label><input type="range" id="tempo" min="60" max="180" value="120"></div>
 <div class="grow"><label>Volume <span class="val" id="volVal">80%</span></label><input type="range" id="volume" min="0" max="100" value="80"></div>
-</div>
-</div>
+<div class="grow"><label>Swing <span class="val" id="swingVal">0%</span></label><input type="range" id="swing" min="0" max="60" value="0"></div>
+</div></div>
 
-<div class="module">
-<div class="head"><h2>◐ Filter</h2><span class="tag">TONE</span></div><div class="num">03</div>
+<div class="module"><div class="head"><h2>🎚 Mixer</h2><span class="tag">7</span></div><div class="num">15</div>
 <div class="row">
-<div class="grow"><label>Typ</label><select id="filterType"><option>lowpass</option><option>highpass</option><option>bandpass</option><option>notch</option></select></div>
+<div class="grow"><label>Melodie <span class="val" id="mixMelVal">80%</span></label><input type="range" id="mixMel" min="0" max="100" value="80"></div>
+<div class="grow"><label>Bass <span class="val" id="mixBassVal">80%</span></label><input type="range" id="mixBass" min="0" max="100" value="80"></div>
+<div class="grow"><label>Drums <span class="val" id="mixDrumVal">80%</span></label><input type="range" id="mixDrum" min="0" max="100" value="80"></div>
+</div></div>
+
+<div class="module"><div class="head"><h2>🎼 Skala</h2><span class="tag">4</span></div><div class="num">16</div>
+<div class="row"><div class="grow"><label>Skala</label><select id="scale"><option value="major">Dur, fröhlich</option><option value="minor">Moll, dunkel</option><option value="penta">Pentatonik, immer schön</option><option value="all">Alle Töne</option></select></div></div></div>
+
+<div class="module"><div class="head"><h2>◐ Filter</h2><span class="tag">TONE</span></div><div class="num">03</div>
+<div class="row"><div class="grow"><label>Typ</label><select id="filterType"><option>lowpass</option><option>highpass</option><option>bandpass</option><option>notch</option></select></div>
 <div class="grow"><label>Cutoff <span class="val" id="cutoffVal">2400 Hz</span></label><input type="range" id="cutoff" min="100" max="8000" value="2400"></div>
-<div class="grow"><label>Resonance <span class="val" id="resVal">6</span></label><input type="range" id="resonance" min="0" max="20" value="6"></div>
-</div>
-</div>
+<div class="grow"><label>Resonance <span class="val" id="resVal">6</span></label><input type="range" id="resonance" min="0" max="20" value="6"></div></div></div>
 
-<div class="module">
-<div class="head"><h2>〰 LFO</h2><span class="tag">MODULATION</span></div><div class="num">04</div>
-<div class="row">
-<div class="grow"><label>Rate <span class="val" id="lfoRateVal">2.0 Hz</span></label><input type="range" id="lfoRate" min="0" max="12" step="0.1" value="2"></div>
-<div class="grow"><label>Amount <span class="val" id="lfoAmtVal">40%</span></label><input type="range" id="lfoAmount" min="0" max="100" value="40"></div>
-</div>
-</div>
+<div class="module"><div class="head"><h2>〰 LFO</h2><span class="tag">MODULATION</span></div><div class="num">04</div>
+<div class="row"><div class="grow"><label>Rate <span class="val" id="lfoRateVal">2.0 Hz</span></label><input type="range" id="lfoRate" min="0" max="12" step="0.1" value="2"></div>
+<div class="grow"><label>Amount <span class="val" id="lfoAmtVal">40%</span></label><input type="range" id="lfoAmount" min="0" max="100" value="40"></div></div></div>
 
-<div class="module">
-<div class="head"><h2>∿ Oszillator</h2><span class="tag">OSC 1</span></div><div class="num">02</div>
-<div class="row">
-<div class="grow"><label>Waveform</label><select id="wave"><option>sawtooth</option><option>square</option><option>sine</option><option>triangle</option></select></div>
+<div class="module"><div class="head"><h2>〰 LFO 2</h2><span class="tag">6</span></div><div class="num">17</div>
+<div class="row"><div class="grow"><label>Rate <span class="val" id="lfo2RateVal">0.5 Hz</span></label><input type="range" id="lfo2Rate" min="0" max="12" step="0.1" value="0.5"></div>
+<div class="grow"><label>Amount <span class="val" id="lfo2AmtVal">0%</span></label><input type="range" id="lfo2Amount" min="0" max="100" value="0"></div>
+<div class="grow"><label>Ziel</label><select id="lfo2Target"><option value="filter">Filter</option><option value="pitch">Pitch</option><option value="volume">Lautstärke</option></select></div></div></div>
+
+<div class="module"><div class="head"><h2>∿ Oszillator</h2><span class="tag">OSC 1</span></div><div class="num">02</div>
+<div class="row"><div class="grow"><label>Waveform</label><select id="wave"><option>sawtooth</option><option>square</option><option>sine</option><option>triangle</option></select></div>
 <div class="grow"><label>Detune <span class="val" id="detuneVal">0 Cent</span></label><input type="range" id="detune" min="-100" max="100" value="0"></div>
-<div class="grow"><label>Oktave</label><select id="octave"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></div>
-</div>
-</div>
+<div class="grow"><label>Oktave</label><select id="octave"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></div></div></div>
 
-<div class="module double">
-<div class="head"><h2>∿ Oszillator 2 / Sub / Noise</h2><span class="tag">MORE SOUND</span></div><div class="num">02b</div>
-<div class="row">
-<div class="grow"><label>Osc 2 Wave</label><select id="wave2"><option>square</option><option>sawtooth</option><option>sine</option><option>triangle</option></select></div>
+<div class="module double"><div class="head"><h2>∿ Oszillator 2 / Sub / Noise</h2><span class="tag">MORE SOUND</span></div><div class="num">02b</div>
+<div class="row"><div class="grow"><label>Osc 2 Wave</label><select id="wave2"><option>square</option><option>sawtooth</option><option>sine</option><option>triangle</option></select></div>
 <div class="grow"><label>Osc 2 Mix <span class="val" id="osc2Val">35%</span></label><input type="range" id="osc2Mix" min="0" max="80" value="35"></div>
 <div class="grow"><label>Intervall</label><select id="osc2Int"><option value="-12">-12 Oktave tiefer</option><option value="-5">-5</option><option value="0" selected>0 gleicher Ton</option><option value="7">+7 Quinte</option><option value="12">+12 Oktave höher</option></select></div>
 <div class="grow"><label>Sub Mix <span class="val" id="subVal">30%</span></label><input type="range" id="subMix" min="0" max="80" value="30"></div>
-<div class="grow"><label>Noise Mix <span class="val" id="noiseVal">0%</span></label><input type="range" id="noiseMix" min="0" max="50" value="0"></div>
-</div>
-</div>
+<div class="grow"><label>Noise Mix <span class="val" id="noiseVal">0%</span></label><input type="range" id="noiseMix" min="0" max="50" value="0"></div></div></div>
 
-<div class="module double">
-<div class="head"><h2>↺ Delay / Reverb</h2><span class="tag">FX</span></div><div class="num">05</div>
-<div class="row">
-<div class="grow"><label>Delay Mix <span class="val" id="delayVal">25%</span></label><input type="range" id="delayMix" min="0" max="80" value="25"></div>
+<div class="module double"><div class="head"><h2>↺ Delay / Reverb</h2><span class="tag">FX</span></div><div class="num">05</div>
+<div class="row"><div class="grow"><label>Delay Mix <span class="val" id="delayVal">25%</span></label><input type="range" id="delayMix" min="0" max="80" value="25"></div>
 <div class="grow"><label>Delay Zeit <span class="val" id="delayTimeVal">280 ms</span></label><input type="range" id="delayTime" min="50" max="800" value="280"></div>
 <div class="grow"><label>Feedback <span class="val" id="feedbackVal">35%</span></label><input type="range" id="feedback" min="0" max="85" value="35"></div>
-<div class="grow"><label>Reverb Mix <span class="val" id="reverbVal">30%</span></label><input type="range" id="reverbMix" min="0" max="80" value="30"></div>
-</div>
-</div>
+<div class="grow"><label>Reverb Mix <span class="val" id="reverbVal">30%</span></label><input type="range" id="reverbMix" min="0" max="80" value="30"></div></div></div>
 
-<div class="module">
-<div class="head"><h2>⚡ Distortion</h2><span class="tag">DRIVE</span></div><div class="num">05b</div>
-<div class="row">
-<div class="grow"><label>Drive <span class="val" id="driveVal">20</span></label><input type="range" id="drive" min="0" max="100" value="20"></div>
-<div class="grow"><label>Mix <span class="val" id="distMixVal">0%</span></label><input type="range" id="distMix" min="0" max="100" value="0"></div>
-</div>
-</div>
+<div class="module"><div class="head"><h2>⚡ Distortion</h2><span class="tag">DRIVE</span></div><div class="num">05b</div>
+<div class="row"><div class="grow"><label>Drive <span class="val" id="driveVal">20</span></label><input type="range" id="drive" min="0" max="100" value="20"></div>
+<div class="grow"><label>Mix <span class="val" id="distMixVal">0%</span></label><input type="range" id="distMix" min="0" max="100" value="0"></div></div></div>
 
-<div class="module">
-<div class="head"><h2>◎ Chorus</h2><span class="tag">BREIT</span></div><div class="num">09</div>
-<div class="row">
-<div class="grow"><label>Rate <span class="val" id="chorusRateVal">2.0 Hz</span></label><input type="range" id="chorusRate" min="0" max="8" step="0.1" value="2"></div>
-<div class="grow"><label>Mix <span class="val" id="chorusMixVal">0%</span></label><input type="range" id="chorusMix" min="0" max="100" value="0"></div>
-</div>
-</div>
+<div class="module"><div class="head"><h2>◎ Chorus</h2><span class="tag">BREIT</span></div><div class="num">09</div>
+<div class="row"><div class="grow"><label>Rate <span class="val" id="chorusRateVal">2.0 Hz</span></label><input type="range" id="chorusRate" min="0" max="8" step="0.1" value="2"></div>
+<div class="grow"><label>Mix <span class="val" id="chorusMixVal">0%</span></label><input type="range" id="chorusMix" min="0" max="100" value="0"></div></div></div>
 
-<div class="module">
-<div class="head"><h2>▦ Bitcrusher</h2><span class="tag">GAMEBOY</span></div><div class="num">10</div>
-<div class="row">
-<div class="grow"><label>Bits <span class="val" id="bitsVal">4</span></label><input type="range" id="bits" min="1" max="8" value="4"></div>
-<div class="grow"><label>Mix <span class="val" id="crushMixVal">0%</span></label><input type="range" id="crushMix" min="0" max="100" value="0"></div>
-</div>
-</div>
+<div class="module"><div class="head"><h2>▦ Bitcrusher</h2><span class="tag">GAMEBOY</span></div><div class="num">10</div>
+<div class="row"><div class="grow"><label>Bits <span class="val" id="bitsVal">4</span></label><input type="range" id="bits" min="1" max="8" value="4"></div>
+<div class="grow"><label>Mix <span class="val" id="crushMixVal">0%</span></label><input type="range" id="crushMix" min="0" max="100" value="0"></div></div></div>
 
-<div class="module">
-<div class="head"><h2>〰 Phaser</h2><span class="tag">JET</span></div><div class="num">11</div>
-<div class="row">
-<div class="grow"><label>Rate <span class="val" id="phaserRateVal">1.0 Hz</span></label><input type="range" id="phaserRate" min="0" max="6" step="0.1" value="1"></div>
-<div class="grow"><label>Mix <span class="val" id="phaserMixVal">0%</span></label><input type="range" id="phaserMix" min="0" max="100" value="0"></div>
-</div>
-</div>
+<div class="module"><div class="head"><h2>〰 Phaser</h2><span class="tag">JET</span></div><div class="num">11</div>
+<div class="row"><div class="grow"><label>Rate <span class="val" id="phaserRateVal">1.0 Hz</span></label><input type="range" id="phaserRate" min="0" max="6" step="0.1" value="1"></div>
+<div class="grow"><label>Mix <span class="val" id="phaserMixVal">0%</span></label><input type="range" id="phaserMix" min="0" max="100" value="0"></div></div></div>
 
-<div class="module double">
-<div class="head"><h2>◐ ADSR</h2><span class="tag">HÜLLKURVE</span></div><div class="num">12</div>
-<div class="row">
-<div class="grow"><label>Attack <span class="val" id="attackVal">5%</span></label><input type="range" id="attack" min="0" max="100" value="5"></div>
+<div class="module double"><div class="head"><h2>◐ ADSR</h2><span class="tag">HÜLLKURVE</span></div><div class="num">12</div>
+<div class="row"><div class="grow"><label>Attack <span class="val" id="attackVal">5%</span></label><input type="range" id="attack" min="0" max="100" value="5"></div>
 <div class="grow"><label>Decay <span class="val" id="decayVal">30%</span></label><input type="range" id="decay" min="0" max="100" value="30"></div>
 <div class="grow"><label>Sustain <span class="val" id="sustainVal">50%</span></label><input type="range" id="sustain" min="0" max="100" value="50"></div>
-<div class="grow"><label>Release <span class="val" id="releaseVal">30%</span></label><input type="range" id="release" min="0" max="100" value="30"></div>
-</div>
-</div>
+<div class="grow"><label>Release <span class="val" id="releaseVal">30%</span></label><input type="range" id="release" min="0" max="100" value="30"></div></div></div>
 
-<div class="module">
-<div class="head"><h2>↗ Arpeggiator</h2><span class="tag">ARP</span></div><div class="num">13</div>
-<div class="row">
-<div class="grow"><label>Modus</label><select id="arp"><option value="off">Aus</option><option value="up">Hoch</option><option value="down">Runter</option><option value="random">Zufall</option></select></div>
-</div>
-</div>
+<div class="module"><div class="head"><h2>↗ Arpeggiator</h2><span class="tag">ARP</span></div><div class="num">13</div>
+<div class="row"><div class="grow"><label>Modus</label><select id="arp"><option value="off">Aus</option><option value="up">Hoch</option><option value="down">Runter</option><option value="random">Zufall</option></select></div></div></div>
 
-<div class="module double">
-<div class="head"><h2>∿ Oszilloskop</h2><span class="tag">WELLE</span></div><div class="num">14</div>
-<canvas id="scope" width="700" height="160"></canvas>
-</div>
+<div class="module double"><div class="head"><h2>∿ Oszilloskop</h2><span class="tag">WELLE</span></div><div class="num">14</div><canvas id="scope" width="700" height="160"></canvas></div>
 
-<div class="module">
-<div class="head"><h2>◎ Patchbay</h2><span class="tag">KABEL</span></div><div class="num">06</div>
+<div class="module"><div class="head"><h2>◎ Patchbay</h2><span class="tag">KABEL</span></div><div class="num">06</div>
 <p style="color:#93a4c4">Erst Ausgang, dann Eingang klicken. Kabel anklicken löscht es.</p>
-<div class="patch" id="patch">
-<svg id="cables"></svg>
-<div class="jacks">
-<div class="jack" data-type="out" data-id="lfo"><i></i>LFO Out</div>
-<div class="jack" data-type="out" data-id="osc"><i></i>Osc Out</div>
-<div class="jack" data-type="out" data-id="seq"><i></i>Seq Out</div>
-</div>
-<div class="jacks right">
-<div class="jack" data-type="in" data-id="filter"><i></i>Filter In</div>
-<div class="jack" data-type="in" data-id="pitch"><i></i>Pitch In</div>
-<div class="jack" data-type="in" data-id="delay"><i></i>Delay In</div>
-<div class="jack" data-type="in" data-id="reverb"><i></i>Reverb In</div>
-</div>
-</div>
-<button class="small" id="cableClear">Alle Kabel weg</button>
-</div>
+<div class="patch" id="patch"><svg id="cables"></svg>
+<div class="jacks"><div class="jack" data-type="out" data-id="lfo"><i></i>LFO Out</div><div class="jack" data-type="out" data-id="osc"><i></i>Osc Out</div><div class="jack" data-type="out" data-id="seq"><i></i>Seq Out</div></div>
+<div class="jacks right"><div class="jack" data-type="in" data-id="filter"><i></i>Filter In</div><div class="jack" data-type="in" data-id="pitch"><i></i>Pitch In</div><div class="jack" data-type="in" data-id="delay"><i></i>Delay In</div><div class="jack" data-type="in" data-id="reverb"><i></i>Reverb In</div></div></div>
+<button class="small" id="cableClear">Alle Kabel weg</button></div>
 
-<div class="module wide">
-<div class="head"><h2>▦ Sequencer</h2><span class="tag">16 STEPS</span></div><div class="num">07</div>
-<div class="steps" id="steps"></div>
-<p><button class="small" id="randomize">🎲 Randomize</button></p>
-</div>
+<div class="module wide"><div class="head"><h2>🎹 Tastatur</h2><span class="tag">1</span></div><div class="num">18</div>
+<div class="keys" id="keys"></div><p style="color:#93a4c4">Klicken, tippen oder Tasten A W S E D F T G Z H U J K.</p></div>
 
-<div class="module wide">
-<div class="head"><h2>● Drums</h2><span class="tag">KICK SNARE HAT CLAP TOM</span></div><div class="num">08</div>
+<div class="module wide"><div class="head"><h2>▦ Sequencer</h2><span class="tag">16 STEPS</span></div><div class="num">07</div>
+<div class="steps" id="steps"></div><p><button class="small" id="randomize">🎲 Randomize</button></p></div>
+
+<div class="module wide"><div class="head"><h2>▦ Bass-Spur</h2><span class="tag">5</span></div><div class="num">19</div>
+<div class="steps" id="bassSteps"></div><p><button class="small" id="bassRandom">🎲 Bass Randomize</button></p></div>
+
+<div class="module wide"><div class="head"><h2>● Drums</h2><span class="tag">KICK SNARE HAT CLAP TOM</span></div><div class="num">08</div>
 <div class="drums" id="drums"></div>
-</div>
+<div class="row">
+<div class="grow"><label>Kick Hits <span class="val" id="euKickVal">4</span></label><input type="range" id="euKick" min="0" max="16" value="4"></div>
+<div class="grow"><label>Snare Hits <span class="val" id="euSnareVal">2</span></label><input type="range" id="euSnare" min="0" max="16" value="2"></div>
+<div class="grow"><label>Hat Hits <span class="val" id="euHatVal">8</span></label><input type="range" id="euHat" min="0" max="16" value="8"></div>
+<div><button class="small" id="euclidean">◎ Euclidean anwenden</button></div>
+</div></div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-// Preset aus Link laden, bevor Potis gebaut werden
 let presetData=null;
 try{if(location.hash.length>1)presetData=JSON.parse(decodeURIComponent(atob(location.hash.slice(1))));}catch(e){}
 if(presetData&&presetData.v)for(const id in presetData.v){const el=$(id);if(el)el.value=presetData.v[id];}
-
 document.querySelectorAll('input[type="range"]').forEach(input=>{
   const pot=document.createElement("div");pot.className="pot";input.after(pot);
   const min=+input.min,max=+input.max,step=+(input.step||1);
@@ -213,279 +165,157 @@ document.querySelectorAll('input[type="range"]').forEach(input=>{
   pot.onpointermove=e=>{if(startY!==undefined)set(startV+(startY-e.clientY)*(max-min)/150);};
   pot.onpointerup=()=>startY=undefined;
   pot.onwheel=e=>{e.preventDefault();set(+input.value-Math.sign(e.deltaY)*(max-min)/40);};
-  pot.ondblclick=()=>set((min+max)/2);
-  draw();
+  pot.ondblclick=()=>set((min+max)/2);draw();
 });
-
 const notes={C:261.63,D:293.66,E:329.63,F:349.23,G:392,A:440,B:493.88,C2:523.25};
+const scales={major:["C","D","E","F","G","A","B","C2"],minor:["C","D","E","G","A","C2"],penta:["C","D","E","G","A","C2"],all:Object.keys(notes)};
 const melody=["C","E","G","C2","B","G","E","D","C","E","G","A","G","E","D","E"];
-let ctx,master,analyser,delayNode,feedbackGain,reverbNode,playing=false,stepIndex=0,timer;
-
-melody.forEach((n,i)=>{
-  const d=document.createElement("div");d.className="step";
-  d.innerHTML=`<label><input type="checkbox" checked> ${i+1}</label>
-  <select>${Object.keys(notes).map(k=>`<option ${k===n?"selected":""}>${k}</option>`).join("")}</select>`;
-  $("steps").appendChild(d);
-});
-
+const bassLine=["C","C","C","C","F","F","F","F","G","G","G","G","C","C","D","E"];
+let ctx,master,melBus,bassBus,drumBus,analyser,delayNode,feedbackGain,reverbNode,playing=false,stepIndex=0,timer;
+const muted={mel:false,bass:false,drum:false};
+function muteBtn(id,key,name){$(id).onclick=()=>{muted[key]=!muted[key];$(id).textContent=name+(muted[key]?" aus":" an");$(id).classList.toggle("off",muted[key]);};}
+muteBtn("muteMel","mel","Melodie");muteBtn("muteBass","bass","Bass");muteBtn("muteDrum","drum","Drums");
+function makeSteps(elId,line,cls){line.forEach((n,i)=>{const d=document.createElement("div");d.className="step "+cls;
+  d.innerHTML=`<label><input type="checkbox" ${cls==="bass"&&i%2?"":"checked"}> ${i+1}</label><select>${Object.keys(notes).map(k=>`<option ${k===n?"selected":""}>${k}</option>`).join("")}</select>`;
+  $(elId).appendChild(d);});}
+makeSteps("steps",melody,"mel");makeSteps("bassSteps",bassLine,"bass");
 const drumNames=["Kick","Snare","Hat","Clap","Tom"];
-const drumState={
-Kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],
-Snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],
-Hat:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],
-Clap:[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0],
-Tom:[0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0]};
-drumNames.forEach(name=>{
-  const l=document.createElement("div");l.textContent=name;$("drums").appendChild(l);
-  drumState[name].forEach((v,i)=>{
-    const p=document.createElement("div");p.className="pad"+(v?" active":"");p.dataset.step=i;p.dataset.drum=name;
-    p.onclick=()=>{drumState[name][i]=drumState[name][i]?0:1;p.classList.toggle("active");};
-    $("drums").appendChild(p);
-  });
-});
+const drumState={Kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],Snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],Hat:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],Clap:[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0],Tom:[0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0]};
+drumNames.forEach(name=>{const l=document.createElement("div");l.textContent=name;$("drums").appendChild(l);
+  drumState[name].forEach((v,i)=>{const p=document.createElement("div");p.className="pad"+(v?" active":"");p.dataset.step=i;p.dataset.drum=name;
+    p.onclick=()=>{drumState[name][i]=drumState[name][i]?0:1;p.classList.toggle("active");};$("drums").appendChild(p);});});
 if(presetData){
-  if(presetData.steps)document.querySelectorAll(".step").forEach((s,i)=>{
-    if(presetData.steps[i]){s.querySelector("input").checked=presetData.steps[i][0];s.querySelector("select").value=presetData.steps[i][1];}
-  });
+  if(presetData.steps)document.querySelectorAll(".step.mel").forEach((s,i)=>{if(presetData.steps[i]){s.querySelector("input").checked=presetData.steps[i][0];s.querySelector("select").value=presetData.steps[i][1];}});
+  if(presetData.bass)document.querySelectorAll(".step.bass").forEach((s,i)=>{if(presetData.bass[i]){s.querySelector("input").checked=presetData.bass[i][0];s.querySelector("select").value=presetData.bass[i][1];}});
   if(presetData.drums)for(const n in presetData.drums)if(drumState[n])drumState[n]=presetData.drums[n];
   document.querySelectorAll(".pad").forEach(p=>p.classList.toggle("active",!!drumState[p.dataset.drum][+p.dataset.step]));
 }
-
 function bind(id,out,format){const el=$(id);el.oninput=()=>$(out).textContent=format(el.value);el.dispatchEvent(new Event("input"));return el;}
-const tempo=bind("tempo","tempoVal",v=>v+" BPM");
-const volume=bind("volume","volVal",v=>v+"%");
-const detune=bind("detune","detuneVal",v=>v+" Cent");
-const osc2Mix=bind("osc2Mix","osc2Val",v=>v+"%");
-const subMix=bind("subMix","subVal",v=>v+"%");
-const noiseMix=bind("noiseMix","noiseVal",v=>v+"%");
-const cutoff=bind("cutoff","cutoffVal",v=>v+" Hz");
-const resonance=bind("resonance","resVal",v=>v);
-const lfoRate=bind("lfoRate","lfoRateVal",v=>(+v).toFixed(1)+" Hz");
-const lfoAmount=bind("lfoAmount","lfoAmtVal",v=>v+"%");
-const delayMix=bind("delayMix","delayVal",v=>v+"%");
-const delayTime=bind("delayTime","delayTimeVal",v=>v+" ms");
-const feedback=bind("feedback","feedbackVal",v=>v+"%");
-const reverbMix=bind("reverbMix","reverbVal",v=>v+"%");
-const drive=bind("drive","driveVal",v=>v);
-const distMix=bind("distMix","distMixVal",v=>v+"%");
-const chorusRate=bind("chorusRate","chorusRateVal",v=>(+v).toFixed(1)+" Hz");
-const chorusMix=bind("chorusMix","chorusMixVal",v=>v+"%");
-const bits=bind("bits","bitsVal",v=>v);
-const crushMix=bind("crushMix","crushMixVal",v=>v+"%");
-const phaserRate=bind("phaserRate","phaserRateVal",v=>(+v).toFixed(1)+" Hz");
-const phaserMix=bind("phaserMix","phaserMixVal",v=>v+"%");
-const attack=bind("attack","attackVal",v=>v+"%");
-const decay=bind("decay","decayVal",v=>v+"%");
-const sustain=bind("sustain","sustainVal",v=>v+"%");
-const release=bind("release","releaseVal",v=>v+"%");
-volume.oninput=()=>{$("volVal").textContent=volume.value+"%";if(master)master.gain.value=volume.value/100;};
-
-$("preset").onclick=async()=>{
-  const v={};
-  document.querySelectorAll("input[type=range],select").forEach(el=>{if(el.id)v[el.id]=el.value;});
-  const data={v,
-    steps:[...document.querySelectorAll(".step")].map(s=>[s.querySelector("input").checked,s.querySelector("select").value]),
-    drums:drumState};
+const tempo=bind("tempo","tempoVal",v=>v+" BPM"),volume=bind("volume","volVal",v=>v+"%"),swing=bind("swing","swingVal",v=>v+"%");
+const mixMel=bind("mixMel","mixMelVal",v=>v+"%"),mixBass=bind("mixBass","mixBassVal",v=>v+"%"),mixDrum=bind("mixDrum","mixDrumVal",v=>v+"%");
+const detune=bind("detune","detuneVal",v=>v+" Cent"),osc2Mix=bind("osc2Mix","osc2Val",v=>v+"%"),subMix=bind("subMix","subVal",v=>v+"%"),noiseMix=bind("noiseMix","noiseVal",v=>v+"%");
+const cutoff=bind("cutoff","cutoffVal",v=>v+" Hz"),resonance=bind("resonance","resVal",v=>v);
+const lfoRate=bind("lfoRate","lfoRateVal",v=>(+v).toFixed(1)+" Hz"),lfoAmount=bind("lfoAmount","lfoAmtVal",v=>v+"%");
+const lfo2Rate=bind("lfo2Rate","lfo2RateVal",v=>(+v).toFixed(1)+" Hz"),lfo2Amount=bind("lfo2Amount","lfo2AmtVal",v=>v+"%");
+const delayMix=bind("delayMix","delayVal",v=>v+"%"),delayTime=bind("delayTime","delayTimeVal",v=>v+" ms"),feedback=bind("feedback","feedbackVal",v=>v+"%"),reverbMix=bind("reverbMix","reverbVal",v=>v+"%");
+const drive=bind("drive","driveVal",v=>v),distMix=bind("distMix","distMixVal",v=>v+"%");
+const chorusRate=bind("chorusRate","chorusRateVal",v=>(+v).toFixed(1)+" Hz"),chorusMix=bind("chorusMix","chorusMixVal",v=>v+"%");
+const bits=bind("bits","bitsVal",v=>v),crushMix=bind("crushMix","crushMixVal",v=>v+"%");
+const phaserRate=bind("phaserRate","phaserRateVal",v=>(+v).toFixed(1)+" Hz"),phaserMix=bind("phaserMix","phaserMixVal",v=>v+"%");
+const attack=bind("attack","attackVal",v=>v+"%"),decay=bind("decay","decayVal",v=>v+"%"),sustain=bind("sustain","sustainVal",v=>v+"%"),release=bind("release","releaseVal",v=>v+"%");
+bind("euKick","euKickVal",v=>v);bind("euSnare","euSnareVal",v=>v);bind("euHat","euHatVal",v=>v);
+function updateMixer(){if(master)master.gain.value=volume.value/100;if(melBus)melBus.gain.value=mixMel.value/100;if(bassBus)bassBus.gain.value=mixBass.value/100;if(drumBus)drumBus.gain.value=mixDrum.value/100;}
+[volume,mixMel,mixBass,mixDrum].forEach(el=>{const old=el.oninput;el.oninput=()=>{old();updateMixer();};});
+$("preset").onclick=async()=>{const v={};document.querySelectorAll("input[type=range],select").forEach(el=>{if(el.id)v[el.id]=el.value;});
+  const grab=sel=>[...document.querySelectorAll(sel)].map(s=>[s.querySelector("input").checked,s.querySelector("select").value]);
+  const data={v,steps:grab(".step.mel"),bass:grab(".step.bass"),drums:drumState,muted};
   const link=location.origin+location.pathname+"#"+btoa(encodeURIComponent(JSON.stringify(data)));
-  try{await navigator.clipboard.writeText(link);$("preset").textContent="✓ Link kopiert";}
-  catch(e){prompt("Preset Link kopieren:",link);}
-  setTimeout(()=>$("preset").textContent="🔗 Preset Link kopieren",2000);
-};
-
-const connections=new Set(["lfo-filter","osc-delay","osc-reverb"]);
-let selectedOut=null;
-function drawCables(){
-  const box=$("patch").getBoundingClientRect(),svg=$("cables");
-  svg.setAttribute("viewBox",`0 0 ${box.width} ${box.height}`);svg.innerHTML="";
-  connections.forEach(c=>{
-    const [from,to]=c.split("-");
-    const a=document.querySelector(`[data-id="${from}"] i`).getBoundingClientRect();
-    const b=document.querySelector(`[data-id="${to}"] i`).getBoundingClientRect();
+  try{await navigator.clipboard.writeText(link);$("preset").textContent="✓ Link kopiert";}catch(e){prompt("Preset Link kopieren:",link);}
+  setTimeout(()=>$("preset").textContent="🔗 Preset Link kopieren",2000);};
+const connections=new Set(["lfo-filter","osc-delay","osc-reverb"]);let selectedOut=null;
+function drawCables(){const box=$("patch").getBoundingClientRect(),svg=$("cables");svg.setAttribute("viewBox",`0 0 ${box.width} ${box.height}`);svg.innerHTML="";
+  connections.forEach(c=>{const [from,to]=c.split("-");const a=document.querySelector(`[data-id="${from}"] i`).getBoundingClientRect();const b=document.querySelector(`[data-id="${to}"] i`).getBoundingClientRect();
     const x1=a.left-box.left+11,y1=a.top-box.top+11,x2=b.left-box.left+11,y2=b.top-box.top+11;
     const path=document.createElementNS("http://www.w3.org/2000/svg","path");
-    path.setAttribute("d",`M ${x1} ${y1} C ${x1+70} ${y1+60}, ${x2-70} ${y2+60}, ${x2} ${y2}`);
-    path.setAttribute("fill","none");path.setAttribute("stroke","#ffe600");
-    path.setAttribute("stroke-width","4");path.setAttribute("stroke-linecap","round");
-    path.onclick=()=>{connections.delete(c);drawCables();};
-    svg.appendChild(path);
-  });
-}
+    path.setAttribute("d",`M ${x1} ${y1} C ${x1+70} ${y1+60}, ${x2-70} ${y2+60}, ${x2} ${y2}`);path.setAttribute("fill","none");path.setAttribute("stroke","#ffe600");path.setAttribute("stroke-width","4");path.setAttribute("stroke-linecap","round");
+    path.onclick=()=>{connections.delete(c);drawCables();};svg.appendChild(path);});}
 document.querySelectorAll(".jack").forEach(j=>j.onclick=()=>{
   if(j.dataset.type==="out"){selectedOut=j.dataset.id;document.querySelectorAll(".jack").forEach(x=>x.classList.remove("sel"));j.classList.add("sel");}
-  else if(selectedOut){connections.add(selectedOut+"-"+j.dataset.id);selectedOut=null;document.querySelectorAll(".jack").forEach(x=>x.classList.remove("sel"));drawCables();}
-});
-$("cableClear").onclick=()=>{connections.clear();drawCables();};
-window.addEventListener("resize",drawCables);drawCables();
-
-function noiseBuffer(){
-  const b=ctx.createBuffer(1,ctx.sampleRate*0.5,ctx.sampleRate),d=b.getChannelData(0);
-  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  return b;
-}
-function initAudio(){
-  if(ctx)return;
-  ctx=new (window.AudioContext||window.webkitAudioContext)();
-  master=ctx.createGain();master.gain.value=volume.value/100;
-  analyser=ctx.createAnalyser();analyser.fftSize=1024;
-  master.connect(analyser).connect(ctx.destination);
-  delayNode=ctx.createDelay(1);delayNode.delayTime.value=delayTime.value/1000;
-  feedbackGain=ctx.createGain();feedbackGain.gain.value=feedback.value/100;
-  const dw=ctx.createGain();dw.gain.value=0.5;
-  delayNode.connect(feedbackGain).connect(delayNode);delayNode.connect(dw).connect(master);
-  reverbNode=ctx.createConvolver();
-  const len=ctx.sampleRate*1.8,buf=ctx.createBuffer(2,len,ctx.sampleRate);
+  else if(selectedOut){connections.add(selectedOut+"-"+j.dataset.id);selectedOut=null;document.querySelectorAll(".jack").forEach(x=>x.classList.remove("sel"));drawCables();}});
+$("cableClear").onclick=()=>{connections.clear();drawCables();};window.addEventListener("resize",drawCables);drawCables();
+function noiseBuffer(){const b=ctx.createBuffer(1,ctx.sampleRate*0.5,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
+function initAudio(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain();analyser=ctx.createAnalyser();analyser.fftSize=1024;master.connect(analyser).connect(ctx.destination);
+  melBus=ctx.createGain();bassBus=ctx.createGain();drumBus=ctx.createGain();
+  melBus.connect(master);bassBus.connect(master);drumBus.connect(master);updateMixer();
+  delayNode=ctx.createDelay(1);delayNode.delayTime.value=delayTime.value/1000;feedbackGain=ctx.createGain();feedbackGain.gain.value=feedback.value/100;
+  const dw=ctx.createGain();dw.gain.value=0.5;delayNode.connect(feedbackGain).connect(delayNode);delayNode.connect(dw).connect(master);
+  reverbNode=ctx.createConvolver();const len=ctx.sampleRate*1.8,buf=ctx.createBuffer(2,len,ctx.sampleRate);
   for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);}
-  reverbNode.buffer=buf;
-  const rw=ctx.createGain();rw.gain.value=0.6;reverbNode.connect(rw).connect(master);
-  drawScope();
-}
-function drawScope(){
-  const c=$("scope"),g=c.getContext("2d"),data=new Uint8Array(analyser.fftSize);
-  (function loop(){
-    requestAnimationFrame(loop);
-    analyser.getByteTimeDomainData(data);
-    g.fillStyle="#050816";g.fillRect(0,0,c.width,c.height);
-    g.strokeStyle="#ffe600";g.lineWidth=3;g.beginPath();
-    data.forEach((v,i)=>{
-      const x=i/data.length*c.width,y=v/255*c.height;
-      i?g.lineTo(x,y):g.moveTo(x,y);
-    });
-    g.stroke();
-  })();
-}
-function playDrum(name){
-  const t=ctx.currentTime;
-  if(name==="Kick"||name==="Tom"){
-    const o=ctx.createOscillator(),g=ctx.createGain(),start=name==="Kick"?150:220;
+  reverbNode.buffer=buf;const rw=ctx.createGain();rw.gain.value=0.6;reverbNode.connect(rw).connect(master);drawScope();}
+function drawScope(){const c=$("scope"),g=c.getContext("2d"),data=new Uint8Array(analyser.fftSize);
+  (function loop(){requestAnimationFrame(loop);analyser.getByteTimeDomainData(data);g.fillStyle="#050816";g.fillRect(0,0,c.width,c.height);
+    g.strokeStyle="#ffe600";g.lineWidth=3;g.beginPath();data.forEach((v,i)=>{const x=i/data.length*c.width,y=v/255*c.height;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();})();}
+function playDrum(name){const t=ctx.currentTime;
+  if(name==="Kick"||name==="Tom"){const o=ctx.createOscillator(),g=ctx.createGain(),start=name==="Kick"?150:220;
     o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(name==="Kick"?45:90,t+0.18);
-    g.gain.setValueAtTime(0.9,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.28);
-    o.connect(g).connect(master);o.start(t);o.stop(t+0.32);
-  }else{
-    const hits=name==="Clap"?3:1;
-    for(let h=0;h<hits;h++){
-      const tt=t+h*0.03,s=ctx.createBufferSource();s.buffer=noiseBuffer();
-      const f=ctx.createBiquadFilter();f.type=name==="Hat"?"highpass":"bandpass";
-      f.frequency.value=name==="Hat"?7000:name==="Clap"?1200:1800;
-      const g=ctx.createGain();g.gain.setValueAtTime(name==="Hat"?0.18:0.45,tt);
-      g.gain.exponentialRampToValueAtTime(0.001,tt+(name==="Hat"?0.05:0.2));
-      s.connect(f).connect(g).connect(master);s.start(tt);s.stop(tt+0.3);
-    }
-  }
-}
-function playNote(baseFreq,t,dur){
+    g.gain.setValueAtTime(0.9,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.28);o.connect(g).connect(drumBus);o.start(t);o.stop(t+0.32);}
+  else{const hits=name==="Clap"?3:1;for(let h=0;h<hits;h++){const tt=t+h*0.03,s=ctx.createBufferSource();s.buffer=noiseBuffer();
+      const f=ctx.createBiquadFilter();f.type=name==="Hat"?"highpass":"bandpass";f.frequency.value=name==="Hat"?7000:name==="Clap"?1200:1800;
+      const g=ctx.createGain();g.gain.setValueAtTime(name==="Hat"?0.18:0.45,tt);g.gain.exponentialRampToValueAtTime(0.001,tt+(name==="Hat"?0.05:0.2));
+      s.connect(f).connect(g).connect(drumBus);s.start(tt);s.stop(tt+0.3);}}}
+function playNote(baseFreq,t,dur,bus){bus=bus||melBus;
   const osc=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();
   osc.type=$("wave").value;osc.frequency.value=baseFreq;osc.detune.value=+detune.value;
   f.type=$("filterType").value;f.frequency.value=+cutoff.value;f.Q.value=+resonance.value;
-  const a=0.005+attack.value/100*dur*0.7;
-  const d=0.02+decay.value/100*dur*0.7;
-  const s=Math.max(0.02,sustain.value/100*0.5);
-  const r=0.03+release.value/100*0.5;
-  g.gain.setValueAtTime(0.0001,t);
-  g.gain.exponentialRampToValueAtTime(0.5,t+a);
-  g.gain.exponentialRampToValueAtTime(s,t+a+d);
-  g.gain.setValueAtTime(s,t+dur);
-  g.gain.exponentialRampToValueAtTime(0.001,t+dur+r);
-  const lfo=ctx.createOscillator(),lg=ctx.createGain();
-  lfo.frequency.value=+lfoRate.value;
+  const a=0.005+attack.value/100*dur*0.7,d=0.02+decay.value/100*dur*0.7,s=Math.max(0.02,sustain.value/100*0.5),r=0.03+release.value/100*0.5;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+a);g.gain.exponentialRampToValueAtTime(s,t+a+d);g.gain.setValueAtTime(s,t+dur);g.gain.exponentialRampToValueAtTime(0.001,t+dur+r);
+  const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=+lfoRate.value;
   if(connections.has("lfo-filter")){lg.gain.value=cutoff.value*lfoAmount.value/100;lfo.connect(lg).connect(f.frequency);}
   if(connections.has("lfo-pitch")){lg.gain.value=lfoAmount.value;lfo.connect(lg).connect(osc.detune);}
-  osc.connect(f).connect(g);g.connect(master);
-  // Distortion
-  if(distMix.value>0){
-    const shaper=ctx.createWaveShaper(),k=+drive.value,curve=new Float32Array(256);
-    for(let i=0;i<256;i++){const x=i/128-1;curve[i]=(1+k)*x/(1+k*Math.abs(x));}
-    shaper.curve=curve;
-    const wet=ctx.createGain();wet.gain.value=distMix.value/100;
-    g.connect(shaper).connect(wet).connect(master);
-  }
-  // Bitcrusher
-  if(crushMix.value>0){
-    const shaper=ctx.createWaveShaper(),steps=Math.pow(2,+bits.value),curve=new Float32Array(1024);
-    for(let i=0;i<1024;i++){const x=i/512-1;curve[i]=Math.round(x*steps)/steps;}
-    shaper.curve=curve;
-    const wet=ctx.createGain();wet.gain.value=crushMix.value/100;
-    g.connect(shaper).connect(wet).connect(master);
-  }
-  // Chorus
-  if(chorusMix.value>0){
-    const dl=ctx.createDelay();dl.delayTime.value=0.02;
-    const clfo=ctx.createOscillator(),cg=ctx.createGain(),wet=ctx.createGain();
-    clfo.frequency.value=+chorusRate.value;cg.gain.value=0.006;wet.gain.value=chorusMix.value/100;
-    clfo.connect(cg).connect(dl.delayTime);
-    g.connect(dl).connect(wet).connect(master);
-    clfo.start(t);clfo.stop(t+dur+r+0.1);
-  }
-  // Phaser
-  if(phaserMix.value>0){
-    let node=g;
-    const plfo=ctx.createOscillator(),pg=ctx.createGain();
-    plfo.frequency.value=+phaserRate.value;pg.gain.value=600;
-    for(let i=0;i<4;i++){
-      const ap=ctx.createBiquadFilter();ap.type="allpass";ap.frequency.value=800+i*300;
-      plfo.connect(pg).connect(ap.frequency);
-      node.connect(ap);node=ap;
-    }
-    const wet=ctx.createGain();wet.gain.value=phaserMix.value/100;
-    node.connect(wet).connect(master);
-    plfo.start(t);plfo.stop(t+dur+r+0.1);
-  }
+  const lfo2=ctx.createOscillator(),lg2=ctx.createGain();lfo2.frequency.value=+lfo2Rate.value;
+  if(lfo2Amount.value>0){
+    if($("lfo2Target").value==="filter"){lg2.gain.value=cutoff.value*lfo2Amount.value/100;lfo2.connect(lg2).connect(f.frequency);}
+    if($("lfo2Target").value==="pitch"){lg2.gain.value=lfo2Amount.value*2;lfo2.connect(lg2).connect(osc.detune);}
+    if($("lfo2Target").value==="volume"){lg2.gain.value=lfo2Amount.value/100*0.25;lfo2.connect(lg2).connect(g.gain);}}
+  osc.connect(f).connect(g);g.connect(bus);
+  if(distMix.value>0){const shaper=ctx.createWaveShaper(),k=+drive.value,curve=new Float32Array(256);
+    for(let i=0;i<256;i++){const x=i/128-1;curve[i]=(1+k)*x/(1+k*Math.abs(x));}shaper.curve=curve;
+    const wet=ctx.createGain();wet.gain.value=distMix.value/100;g.connect(shaper).connect(wet).connect(bus);}
+  if(crushMix.value>0){const shaper=ctx.createWaveShaper(),steps=Math.pow(2,+bits.value),curve=new Float32Array(1024);
+    for(let i=0;i<1024;i++){const x=i/512-1;curve[i]=Math.round(x*steps)/steps;}shaper.curve=curve;
+    const wet=ctx.createGain();wet.gain.value=crushMix.value/100;g.connect(shaper).connect(wet).connect(bus);}
+  if(chorusMix.value>0){const dl=ctx.createDelay();dl.delayTime.value=0.02;const clfo=ctx.createOscillator(),cg=ctx.createGain(),wet=ctx.createGain();
+    clfo.frequency.value=+chorusRate.value;cg.gain.value=0.006;wet.gain.value=chorusMix.value/100;clfo.connect(cg).connect(dl.delayTime);
+    g.connect(dl).connect(wet).connect(bus);clfo.start(t);clfo.stop(t+dur+r+0.1);}
+  if(phaserMix.value>0){let node=g;const plfo=ctx.createOscillator(),pg=ctx.createGain();plfo.frequency.value=+phaserRate.value;pg.gain.value=600;
+    for(let i=0;i<4;i++){const ap=ctx.createBiquadFilter();ap.type="allpass";ap.frequency.value=800+i*300;plfo.connect(pg).connect(ap.frequency);node.connect(ap);node=ap;}
+    const wet=ctx.createGain();wet.gain.value=phaserMix.value/100;node.connect(wet).connect(bus);plfo.start(t);plfo.stop(t+dur+r+0.1);}
   if(connections.has("osc-delay")){const dg=ctx.createGain();dg.gain.value=delayMix.value/100;g.connect(dg).connect(delayNode);}
   if(connections.has("osc-reverb")){const rg=ctx.createGain();rg.gain.value=reverbMix.value/100;g.connect(rg).connect(reverbNode);}
-  const end=t+dur+r+0.1;
-  osc.start(t);osc.stop(end);lfo.start(t);lfo.stop(end);
-  if(osc2Mix.value>0){
-    const o2=ctx.createOscillator(),g2=ctx.createGain();
-    o2.type=$("wave2").value;o2.frequency.value=baseFreq*Math.pow(2,+$("osc2Int").value/12);
-    o2.detune.value=+detune.value+6;g2.gain.value=osc2Mix.value/100;
-    o2.connect(g2).connect(f);o2.start(t);o2.stop(end);
-  }
-  if(subMix.value>0){
-    const sub=ctx.createOscillator(),gs=ctx.createGain();
-    sub.type="sine";sub.frequency.value=baseFreq/2;gs.gain.value=subMix.value/100;
-    sub.connect(gs).connect(f);sub.start(t);sub.stop(end);
-  }
-  if(noiseMix.value>0){
-    const src=ctx.createBufferSource(),gn=ctx.createGain();
-    src.buffer=noiseBuffer();gn.gain.value=noiseMix.value/100;
-    src.connect(gn).connect(f);src.start(t);src.stop(end);
-  }
-}
+  const end=t+dur+r+0.1;osc.start(t);osc.stop(end);lfo.start(t);lfo.stop(end);lfo2.start(t);lfo2.stop(end);
+  if(osc2Mix.value>0){const o2=ctx.createOscillator(),g2=ctx.createGain();o2.type=$("wave2").value;o2.frequency.value=baseFreq*Math.pow(2,+$("osc2Int").value/12);
+    o2.detune.value=+detune.value+6;g2.gain.value=osc2Mix.value/100;o2.connect(g2).connect(f);o2.start(t);o2.stop(end);}
+  if(subMix.value>0){const sub=ctx.createOscillator(),gs=ctx.createGain();sub.type="sine";sub.frequency.value=baseFreq/2;gs.gain.value=subMix.value/100;
+    sub.connect(gs).connect(f);sub.start(t);sub.stop(end);}
+  if(noiseMix.value>0){const src=ctx.createBufferSource(),gn=ctx.createGain();src.buffer=noiseBuffer();gn.gain.value=noiseMix.value/100;
+    src.connect(gn).connect(f);src.start(t);src.stop(end);}}
+const keyNotes=[["C",0],["C#",1],["D",2],["D#",3],["E",4],["F",5],["F#",6],["G",7],["G#",8],["A",9],["A#",10],["B",11],["C",12]];
+keyNotes.forEach(([name,semi])=>{const k=document.createElement("div");k.className="key"+(name.includes("#")?" black":"");k.textContent=name;k.dataset.semi=semi;
+  k.onpointerdown=()=>{initAudio();ctx.resume();playNote(261.63*Math.pow(2,semi/12)*Math.pow(2,+$("octave").value),ctx.currentTime,0.5);};
+  $("keys").appendChild(k);});
+const keyMap={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,z:8,h:9,u:10,j:11,k:12};
+window.addEventListener("keydown",e=>{const semi=keyMap[e.key.toLowerCase()];if(semi===undefined||e.repeat)return;
+  initAudio();ctx.resume();playNote(261.63*Math.pow(2,semi/12)*Math.pow(2,+$("octave").value),ctx.currentTime,0.5);
+  const el=document.querySelector(`.key[data-semi="${semi}"]`);if(el){el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),200);}});
 function playStep(){
   if(delayNode){delayNode.delayTime.value=delayTime.value/1000;feedbackGain.gain.value=feedback.value/100;}
-  const steps=[...document.querySelectorAll(".step")];
-  steps.forEach((s,i)=>s.classList.toggle("on",i===stepIndex));
+  const steps=[...document.querySelectorAll(".step.mel")],bass=[...document.querySelectorAll(".step.bass")];
+  steps.forEach((s,i)=>s.classList.toggle("on",i===stepIndex));bass.forEach((s,i)=>s.classList.toggle("on",i===stepIndex));
   document.querySelectorAll(".pad").forEach(p=>p.classList.toggle("now",+p.dataset.step===stepIndex));
-  drumNames.forEach(n=>{if(drumState[n][stepIndex])playDrum(n);});
-  const step=steps[stepIndex];
-  if(step.querySelector("input").checked){
+  if(!muted.drum)drumNames.forEach(n=>{if(drumState[n][stepIndex])playDrum(n);});
+  const stepDur=60/tempo.value/2,t=ctx.currentTime,step=steps[stepIndex];
+  if(!muted.mel&&step.querySelector("input").checked){
     const baseFreq=notes[step.querySelector("select").value]*Math.pow(2,+$("octave").value);
-    const stepDur=60/tempo.value/2,t=ctx.currentTime;
-    if($("arp").value==="off"){
-      playNote(baseFreq,t,stepDur*0.9);
-    }else{
-      let intervals=[0,4,7,12];
-      if($("arp").value==="down")intervals=[12,7,4,0];
-      if($("arp").value==="random")intervals=intervals.sort(()=>Math.random()-0.5);
-      intervals.forEach((semi,i)=>{
-        playNote(baseFreq*Math.pow(2,semi/12),t+i*stepDur/4,stepDur/4*0.9);
-      });
-    }
-  }
-  stepIndex=(stepIndex+1)%16;
-}
-$("play").onclick=()=>{
-  initAudio();ctx.resume();
-  if(playing){clearInterval(timer);playing=false;$("play").textContent="▶ Play";}
-  else{playing=true;$("play").textContent="⏸ Stop";playStep();timer=setInterval(playStep,60000/tempo.value/2);}
-};
-tempo.oninput=()=>{$("tempoVal").textContent=tempo.value+" BPM";if(playing){clearInterval(timer);timer=setInterval(playStep,60000/tempo.value/2);}};
-$("randomize").onclick=()=>{
-  const keys=Object.keys(notes);
-  document.querySelectorAll(".step").forEach(s=>{
-    s.querySelector("select").value=keys[Math.floor(Math.random()*keys.length)];
-    s.querySelector("input").checked=Math.random()>0.2;
-  });
-};
+    if($("arp").value==="off")playNote(baseFreq,t,stepDur*0.9);
+    else{let intervals=[0,4,7,12];if($("arp").value==="down")intervals=[12,7,4,0];if($("arp").value==="random")intervals=intervals.sort(()=>Math.random()-0.5);
+      intervals.forEach((semi,i)=>playNote(baseFreq*Math.pow(2,semi/12),t+i*stepDur/4,stepDur/4*0.9));}}
+  const b=bass[stepIndex];
+  if(!muted.bass&&b.querySelector("input").checked)playNote(notes[b.querySelector("select").value]/2,t,stepDur*0.95,bassBus);
+  stepIndex=(stepIndex+1)%16;}
+function schedule(){if(!playing)return;playStep();const base=60000/tempo.value/2,swingMs=base*swing.value/100;
+  timer=setTimeout(schedule,stepIndex%2?base+swingMs:base-swingMs);}
+$("play").onclick=()=>{initAudio();ctx.resume();
+  if(playing){clearTimeout(timer);playing=false;$("play").textContent="▶ Play";}
+  else{playing=true;$("play").textContent="⏸ Stop";schedule();}};
+tempo.oninput=()=>{$("tempoVal").textContent=tempo.value+" BPM";};
+function randomize(sel){const keys=scales[$("scale").value];
+  document.querySelectorAll(sel).forEach(s=>{s.querySelector("select").value=keys[Math.floor(Math.random()*keys.length)];s.querySelector("input").checked=Math.random()>0.2;});}
+$("randomize").onclick=()=>randomize(".step.mel");$("bassRandom").onclick=()=>randomize(".step.bass");
+function euclid(hits,rotate){const out=[];for(let i=0;i<16;i++)out.push(Math.floor((i+1)*hits/16)>Math.floor(i*hits/16)?1:0);
+  return out.slice(rotate).concat(out.slice(0,rotate));}
+$("euclidean").onclick=()=>{drumState.Kick=euclid(+$("euKick").value,0);drumState.Snare=euclid(+$("euSnare").value,4);drumState.Hat=euclid(+$("euHat").value,0);
+  document.querySelectorAll(".pad").forEach(p=>p.classList.toggle("active",!!drumState[p.dataset.drum][+p.dataset.step]));};
 </script>
 </body>
 </html>
